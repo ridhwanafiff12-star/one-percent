@@ -342,6 +342,12 @@ def art_endcard(sc, t):
     d.text(380, 716, "Financial reality. Human behaviour. No sugarcoating.", PFI(30), wa(DIM, a[4]))
     return d.out()
 
+def wt(sc, li, word):  # start time (relative to scene) of the first matching spoken word in line li
+    for w in sc["lines"][li]["words"]:
+        if w["w"] == word: return w["s"] - sc["vstart"]
+    raise KeyError(word)
+_af = f"{S}/frc/src/{EPM}_arts.py"
+if os.path.exists(_af): exec(open(_af).read())
 ARTS = {k[4:]: v for k, v in globals().items() if k.startswith("art_")}
 
 # ------------------------------------------------------------ overlays

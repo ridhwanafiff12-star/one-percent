@@ -65,10 +65,10 @@ for k, sc in enumerate(scenes):
     big = sc["label"] != prev; prev = sc["label"]
     place(fx, swell(0.8, .22 if big else .1), sc["start"] - 0.8)
     if big: place(fx, boom(.75 if sc["art"] != "endcard" else 1.0), sc["start"] - 0.02)
-bal = next(s for s in scenes if s["art"] == "balance")
 tick = bq(rng.standard_normal(int(.01 * SR)).astype(np.float32), "hp", 3000) * env_ar(int(.01 * SR), .0005, .003) * .35
-x = bal["start"] + .25
-while x < bal["end"] - .2: place(fx, tick, x); x += .25
+for bal in [s for s in scenes if s["art"] in ("balance", "statement")]:
+    x = bal["start"] + .25
+    while x < bal["end"] - .2: place(fx, tick, x); x += .25
 music = pad + pno + pul * .6 + fx * .55
 # ducking (mid band harder)
 venv = np.abs(voice); kk = int(.25 * SR); venv = np.convolve(venv, np.ones(kk) / kk, mode="same")
