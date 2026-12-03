@@ -11,6 +11,8 @@ get anthropics/skills an && cp -r "$TMP"/an/skills/frontend-design "$TMP"/an/ski
 get trailofbits/skills tob && cp -r "$TMP"/tob/plugins/differential-review/skills/differential-review \
   "$TMP"/tob/plugins/static-analysis/skills/semgrep "$TMP"/tob/plugins/static-analysis/skills/sarif-parsing "$DEST"/
 get mattpocock/skills mp && cp -r "$TMP"/mp/skills/productivity/grill-me "$TMP"/mp/skills/productivity/grilling "$DEST"/
+get remotion-dev/skills rm && for s in best-practices create markup captions render elements docs license; do
+  cp -r "$TMP"/rm/skills/remotion-$s "$DEST"/; done
 get ridhwanafiff12-star/one-percent op && cp -r "$TMP"/op/.claude/skills/app-workflow "$DEST"/
 command -v semgrep >/dev/null || pip install -q semgrep >/dev/null 2>&1
 if ! command -v gitleaks >/dev/null; then
