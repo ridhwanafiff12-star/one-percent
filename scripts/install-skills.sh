@@ -13,7 +13,9 @@ get trailofbits/skills tob && cp -r "$TMP"/tob/plugins/differential-review/skill
 get mattpocock/skills mp && cp -r "$TMP"/mp/skills/productivity/grill-me "$TMP"/mp/skills/productivity/grilling "$DEST"/
 get remotion-dev/skills rm && for s in best-practices create markup captions render elements docs license; do
   cp -r "$TMP"/rm/skills/remotion-$s "$DEST"/; done
+get heygen-com/hyperframes hf && cp -r "$TMP"/hf/skills/* "$DEST"/
 get ridhwanafiff12-star/one-percent op && cp -r "$TMP"/op/.claude/skills/app-workflow "$DEST"/
+command -v hyperframes >/dev/null || npm i -g -s hyperframes@0.10.15 >/dev/null 2>&1
 command -v semgrep >/dev/null || pip install -q semgrep >/dev/null 2>&1
 if ! command -v gitleaks >/dev/null; then
   curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz \
