@@ -16,6 +16,10 @@ get remotion-dev/skills rm && for s in best-practices create markup captions ren
 get heygen-com/hyperframes hf && cp -r "$TMP"/hf/skills/* "$DEST"/
 get kaomei/stickman-video-director sm && cp -r "$TMP"/sm/skills/directing-stickman-videos "$DEST"/ \
   && (cd "$DEST"/directing-stickman-videos && npm ci -s --no-audit --no-fund >/dev/null 2>&1)
+for r in video-talkcraft anything2explainer video-shotcraft; do
+  get Vincentwei1021/$r $r && rm -rf "$TMP"/$r/.git && cp -r "$TMP"/$r "$DEST"/; done
+get mromidev/claude-animated-shorts cas && rm -rf "$TMP"/cas/.git && cp -r "$TMP"/cas "$DEST"/cartoon-3d-short
+pip install -q 'edge-tts==7.2.8' numpy pillow scipy soundfile pypinyin sherpa-onnx requests python-dotenv faster-whisper >/dev/null 2>&1
 get ridhwanafiff12-star/one-percent op && cp -r "$TMP"/op/.claude/skills/app-workflow "$DEST"/
 command -v hyperframes >/dev/null || npm i -g -s hyperframes@0.10.15 >/dev/null 2>&1
 command -v semgrep >/dev/null || pip install -q semgrep >/dev/null 2>&1
