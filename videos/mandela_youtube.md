@@ -1,10 +1,11 @@
-# Mandela Effect: YouTube Shorts upload kit
+# Mandela Effect: YouTube upload kit
 
-- Video: `mandela_effect.mp4` (1080x1920)
-- Cover: `mandela_thumbnail.jpg` (1080x1920). If the app only lets you pick a frame, choose about 2:56 (the shocked face).
+- Video: `mandela_effect.mp4` (1080x1920, 3:55). This is longer than the 3-minute Shorts limit, so YouTube treats it as a normal (long-form) vertical video.
+- Thumbnail for the full video: `mandela_thumbnail_16x9.jpg` (1280x720). Upload it under Details → Thumbnail. Custom thumbnails need a phone-verified channel.
+- Vertical cover: `mandela_thumbnail.jpg` (1080x1920). Use it for a Shorts teaser cut, TikTok or Reels.
 
 ## Title
-Why Millions Remember Something That Never Happened 🧠 #shorts
+Why Millions Remember Something That Never Happened 🧠
 
 ## Description
 Millions of people remember Nelson Mandela dying in prison in the 1980s. He didn't. He was freed in 1990 and became president.
