@@ -29,3 +29,17 @@ Be honest: Pikachu's tail, black or no black? 👇
 - Altered or synthetic content: No (clearly animated, not realistic)
 - Related video: your previous Short
 - Playlist: your series playlist
+
+---
+
+# Teaser Short: `mandela_teaser_short.mp4` (58.5 s)
+
+**Title:** He Never Wore a Monocle 🧐 #shorts
+
+**Description:**
+How many did you get wrong? 👀 The full story of the Mandela Effect is in the linked video ⬆️
+#MandelaEffect #Psychology #Memory #Shorts #FaktaMenarik
+
+**Related video:** the full "Why Millions Remember Something That Never Happened" video.
+**Cover frame:** around 0:54 (the "MANDELA DIES IN PRISON" newspaper).
+**Pinned comment:** How many did you get wrong? 0, 1, 2, 3 or 4? 👇
