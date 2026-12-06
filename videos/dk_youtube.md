@@ -60,3 +60,25 @@ We all know this guy 😂 The full story of the Dunning–Kruger effect is in th
 **Related video:** the full "Why the Least Skilled Feel the Most Confident" video.
 **Cover frame:** around 0:17 (the grinning host in the graduation cap at the microphone).
 **Pinned comment:** Tag the friend who became an expert after ONE video 👇😂
+
+---
+
+# Posting checklist (Dunning–Kruger)
+
+Follow `youtube_upload_guide.md` and swap in these files and values:
+
+| Step | Full video (Studio, computer) | Teaser Short (YouTube app, phone) |
+|---|---|---|
+| File | `dunning_kruger.mp4` | `dk_teaser_short.mp4` |
+| Title | Why the Least Skilled Feel the Most Confident 🎓 | He Watched ONE Tutorial… Now He's a Professor 🎓 #shorts |
+| Thumbnail / cover | `dk_thumbnail_16x9.jpg` | frame at about 0:17 |
+| Tags | dunning kruger effect, psychology, overconfidence, humility, self improvement | (not needed) |
+| Link | End screen: Subscribe + "Best for viewer" | Related video → the full video |
+| When | 8:30 pm Malaysia time | 1 hour after the full video goes live |
+| Pinned comment | Comment "I don't know" if you've ever been the guy with the graduation cap 🎓😂 | Tag the friend who became an expert after ONE video 👇😂 |
+
+Engagement tips for this topic:
+- Reply to "I don't know" comments with a short, funny line. Every reply also counts as a comment.
+- Heart the best comments in the first hour. This pushes people to comment more.
+- Space your uploads 3–4 days apart (Mandela, then Dunning–Kruger) instead of posting both on the same day.
+- Add both full videos to one playlist (e.g. "Mind Glitches"). Viewers then binge, which raises watch time.
