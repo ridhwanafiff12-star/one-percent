@@ -1,6 +1,7 @@
 # Dunning–Kruger Effect: YouTube upload kit
 
-- Video: `dunning_kruger.mp4` (1080x1920, 4:41). This is longer than the 3-minute Shorts limit, so YouTube treats it as a normal (long-form) vertical video.
+- Video to upload: `dunning_kruger_16x9.mp4` (1920x1080 horizontal, 4:41). It plays like a normal YouTube video, with a blurred fill on both sides.
+- Vertical original: `dunning_kruger.mp4` (1080x1920). Use it for TikTok or Reels if you want the full video there.
 - Thumbnail for the full video: `dk_thumbnail_16x9.jpg` (1280x720). Upload it under Details → Thumbnail. Custom thumbnails need a phone-verified channel.
 - Vertical cover: `dk_thumbnail.jpg` (1080x1920). Use it for the teaser Short (if your app offers a custom cover), TikTok or Reels.
 
@@ -69,7 +70,7 @@ Follow `youtube_upload_guide.md` and swap in these files and values:
 
 | Step | Full video (Studio, computer) | Teaser Short (YouTube app, phone) |
 |---|---|---|
-| File | `dunning_kruger.mp4` | `dk_teaser_short.mp4` |
+| File | `dunning_kruger_16x9.mp4` | `dk_teaser_short.mp4` |
 | Title | Why the Least Skilled Feel the Most Confident 🎓 | He Watched ONE Tutorial… Now He's a Professor 🎓 #shorts |
 | Thumbnail / cover | `dk_thumbnail_16x9.jpg` | frame at about 0:17 |
 | Tags | dunning kruger effect, psychology, overconfidence, humility, self improvement | (not needed) |
