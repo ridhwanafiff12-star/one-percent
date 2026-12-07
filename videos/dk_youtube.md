@@ -64,6 +64,38 @@ We all know this guy 😂 The full story of the Dunning–Kruger effect is in th
 
 ---
 
+# TikTok captions
+
+**Full video** (`dunning_kruger.mp4`, vertical):
+```
+He watched ONE tutorial and became an expert 🎓😂
+
+In 1999, Kruger & Dunning found that people who scored the lowest were the most confident. The skill you need to do something well is the same skill you need to notice you're doing it badly.
+
+Stay curious. Stay humble. Wisdom begins when ego ends.
+
+Bila kali terakhir kau berani kata "saya tak tahu"? 👇
+
+#dunningkruger #psychology #psikologi #mindset #selfimprovement #faktamenarik #fyp #fypmalaysia
+```
+
+**Teaser** (`dk_teaser_short.mp4`):
+```
+We all know this guy 😂🎓 Tag the friend who became an expert after ONE video 👇
+
+Full story on my YouTube (link in bio)
+
+#dunningkruger #psychology #psikologi #faktamenarik #lawak #fyp #fypmalaysia
+```
+
+TikTok tips:
+- Cover: upload `dk_thumbnail.jpg` (Edit cover → Upload), or pick the frame with the grinning host in the graduation cap.
+- Post the full video first. Post the teaser 1–2 days later so they don't compete.
+- Pin a comment: Comment "saya tak tahu" kalau kau pernah jadi orang ni 🎓😂
+- Best time: 8–10 pm Malaysia time.
+
+---
+
 # Posting checklist (Dunning–Kruger)
 
 Follow `youtube_upload_guide.md` and swap in these files and values:
