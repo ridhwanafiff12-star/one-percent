@@ -1,7 +1,7 @@
 # Dunning–Kruger Effect: YouTube upload kit
 
-- Video to upload: `dunning_kruger_16x9.mp4` (1920x1080 horizontal, 4:41). It plays like a normal YouTube video, with a blurred fill on both sides.
-- Vertical original: `dunning_kruger.mp4` (1080x1920). Use it for TikTok or Reels if you want the full video there.
+- Video to upload: `dunning_kruger_16x9.mp4` (1920x1080 horizontal, 4:41). A true widescreen render: the 3D scenes fill the whole screen when the phone is held sideways or watched on a computer or TV.
+- Vertical original: `dunning_kruger.mp4` (1080x1920). It fills the screen when the phone is held upright. Use it for TikTok, Reels or Facebook if you want the full video there. One file can't fill both orientations, so each platform gets the shape it shows best.
 - Thumbnail for the full video: `dk_thumbnail_16x9.jpg` (1280x720). Upload it under Details → Thumbnail. Custom thumbnails need a phone-verified channel.
 - Vertical cover: `dk_thumbnail.jpg` (1080x1920). Use it for the teaser Short (if your app offers a custom cover), TikTok or Reels.
 
