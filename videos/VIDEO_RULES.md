@@ -1,18 +1,19 @@
 # Standing rules for every video
 
+From the "What If…?" series onward (December 2026), every video is a **short only**, for YouTube Shorts and TikTok.
 Every time a video is requested, deliver all of these:
 
 | Deliverable | Size | For |
 |---|---|---|
-| Full video, vertical | 1080x1920 | TikTok, Instagram Reels, Facebook (phone held upright) |
-| Full video, widescreen | 1920x1080 | YouTube (phone sideways, computer, TV). A true widescreen render, never blurred sides. |
-| Teaser Short | 1080x1920, under 60 s | YouTube Shorts, TikTok |
-| YouTube thumbnail | 1280x720 | Full YouTube video |
-| Vertical cover | 1080x1920 | TikTok, Reels, Shorts |
-| Posting kit `<name>_youtube.md` | | Titles, description, tags, pinned comments, checklist |
+| Short, vertical, **under 60 s** | 1080x1920 | YouTube Shorts, TikTok (also Reels, Facebook) |
+| Vertical cover | 1080x1920 | Shorts and TikTok cover |
+| Posting kit `<name>_youtube.md` | | Shorts + TikTok titles, captions, hashtags, pinned comments, checklist |
+
+No widescreen version, no separate teaser and no 1280x720 thumbnail unless asked.
 
 Other standing choices:
-- 9:16 and 16:9, 1080p only.
-- 3D cartoon style.
-- English voice (Kokoro am_liam), Malay captions, English on-screen labels.
+- 9:16, 1080p only.
+- Script first, for approval, before building.
+- "What If…?" series look: cinematic, realistic, futuristic 3D with faceless porcelain mannequin people; serious documentary narration, with the absurdity in the visuals.
+- Voice: deep documentary blend (55% am_liam + 45% am_onyx, speed 1.08). English captions and English on-screen text for this series.
 - Files over 100 MB stay in `videos/` but are git-ignored.
