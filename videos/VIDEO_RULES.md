@@ -1,11 +1,11 @@
 # Standing rules for every video
 
 From the "What If…?" series onward (December 2026), every video is a **short only**, for YouTube Shorts and TikTok.
-Every time a video is requested, deliver all of these:
+Every time a video is requested, first show the style gallery (https://claude.ai/artifact/FTqGcSMAgT2DCvFwh9bhF3) so a look can be picked by number. Then deliver all of these:
 
 | Deliverable | Size | For |
 |---|---|---|
-| Short, vertical, **under 60 s** | 1080x1920 | YouTube Shorts, TikTok (also Reels, Facebook) |
+| Short, vertical, **under the 3-minute Shorts maximum** (from 2026-12-09; earlier videos were under 60 s) | 1080x1920 | YouTube Shorts, TikTok (also Reels, Facebook) |
 | Vertical cover | 1080x1920 | Shorts and TikTok cover |
 | Posting kit `<name>_youtube.md` | | Shorts + TikTok titles, captions, hashtags, pinned comments, checklist |
 
