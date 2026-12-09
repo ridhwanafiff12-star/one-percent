@@ -17,6 +17,7 @@ Tick a box when it's live. Add the date and a link.
 | [[Mandela Effect]] | [ ] | [ ] | |
 | [[Dunning–Kruger Effect]] | [ ] | [ ] | |
 | [[Baader–Meinhof Phenomenon]] | [ ] | [ ] | |
+| [[What If – Hatched From Eggs]] | [ ] | [ ] | |
 
 ## What worked
 - 
