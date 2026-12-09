@@ -1,0 +1,20 @@
+# One Percent: video notes
+
+Open this `notes/` folder in Obsidian with **Open folder as vault**. Video files live in `videos/` next to it (the big full-length renders are git-ignored and stay on the computer that made them).
+
+## "What If…?" series
+- [[Ep1 – No Sleep]]
+- [[Ep2 – No Food]]
+- [[Ep3 – Quantum World]]
+- [[Ep3 v2 – Quantum World (revised)]] (in production)
+
+## Psychology shorts
+- [[Butterfly Effect]]
+- [[Mandela Effect]]
+- [[Dunning–Kruger Effect]]
+- [[Baader–Meinhof Phenomenon]]
+
+## Working pages
+- [[Posting tracker]]
+- [[Video rules]]
+- [[Ideas]]
