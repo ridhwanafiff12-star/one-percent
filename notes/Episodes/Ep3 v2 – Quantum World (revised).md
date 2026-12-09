@@ -4,7 +4,20 @@ Previous cut: [[Ep3 – Quantum World]]
 
 **Goal:** viewers understand superposition, momentum and the uncertainty principle, not just hear the words, and finish thinking "Wait… that's how the universe actually works?"
 
-**Status:** script and style frames waiting for approval.
+**Status:** approved and made (December 2026). Full episode 3:58 in 9:16 and 16:9, three Shorts, thumbnail, cover and posting kit: see `videos/quantum_revised_youtube.md`.
+
+Still to decide: post as the new Episode 3 (replacing the first cut) or as Episode 4. The badge says "BEYOND REALITY · QUANTUM", so either works.
+
+| File | What |
+|---|---|
+| `quantum_revised_16x9.mp4` | full, YouTube |
+| `quantum_revised.mp4` | full, TikTok |
+| `quantum_short1.mp4` | Short: superposition (0:49) |
+| `quantum_short2.mp4` | Short: uncertainty (0:59) |
+| `quantum_short3.mp4` | Short: perception (0:59) |
+| `quantum2_thumbnail_16x9.jpg`, `quantum2_cover.jpg` | thumbnail, cover |
+
+The narration uses your exact wording for the favourite line ("violates…", "mistakenly believed…").
 
 **Style frames:** `videos/samples_quantum2/style_frames_9x16.jpg` and `style_frames_16x9.jpg`
 
