@@ -4,7 +4,11 @@ Previous cut: [[Ep3 – Quantum World]]
 
 **Goal:** viewers understand superposition, momentum and the uncertainty principle, not just hear the words, and finish thinking "Wait… that's how the universe actually works?"
 
-**Status:** script waiting for approval.
+**Status:** script and style frames waiting for approval.
+
+**Style frames:** `videos/samples_quantum2/style_frames_9x16.jpg` and `style_frames_16x9.jpg`
+
+Script change for the visuals: "a truck and a bicycle" becomes "a small car and a heavy truck" (your original example).
 
 ## Three things the audience should remember
 | Discovery | Deeper meaning |
@@ -48,7 +52,7 @@ The quantum world has another extraordinary rule: Heisenberg's uncertainty princ
 To understand it, we need two ideas. Position and momentum.
 Position is simple: where something is.
 Momentum is how much motion something carries: its mass times its velocity.
-A truck and a bicycle at the same speed? The truck carries far more momentum.
+A small car and a heavy truck at the same speed? The truck carries far more momentum.
 Now here's the rule.
 The more precisely a particle's position is defined, the less precisely its momentum can be defined.
 And the reverse is also true.
