@@ -1,7 +1,7 @@
-# What If Humans Hatched From Eggs?: posting kit
+# What If Humans Laid Eggs?: posting kit
 
 Files:
-- `what_if_hatched.mp4` (1080x1920, 1:56): the Short, for YouTube Shorts and TikTok (also Reels and Facebook). Under the 3-minute Shorts limit, with original music only.
+- `what_if_hatched.mp4` (1080x1920, 1:48): the Short, for YouTube Shorts and TikTok (also Reels and Facebook). Under the 3-minute Shorts limit, with original music only.
 - `hatched_cover.jpg` (1080x1920): cover for the Short and TikTok.
 
 The look is Watercolor Brush (#14 in the style gallery). English captions are burned in.
@@ -10,13 +10,13 @@ The look is Watercolor Brush (#14 in the style gallery). English captions are bu
 
 **Title**
 ```
-What If Humans Hatched From Eggs? 🥚
+What If Humans Laid Eggs? 🥚
 ```
-Alternatives: `If Humans Laid Eggs, Dads Would Be in Trouble 🥚` · `What If We Hatched Instead of Being Born?`
+Alternatives: `What If We Hatched Instead of Being Born? 🥚` · `Someone Kept You Warm Before You Were Born 🥚`
 
 **Description**
 ```
-If humans hatched from eggs, you'd have spent your first months inside a shell bigger than an ostrich egg. Giant eggs, 3 a.m. night shifts, grandma's blankets and incubation leave. Then one day, a tiny crack.
+What if humans laid eggs? Before you ever saw the world, someone would have spent months just keeping you warm. Giant eggs, 3 a.m. night shifts, grandma's blankets and incubation leave. Then one day, a tiny crack.
 
 Someone waited for you. Call them today. ❤️
 
@@ -47,7 +47,7 @@ Who's the person who waited for you? Tag them or tell them today 🥚❤️
 
 **Caption**
 ```
-What if humans hatched from eggs? 🥚 Stay till the end ❤️ #whatif #eggs #parents #family #wholesome #science #fyp
+What if humans laid eggs? 🥚 Stay till the end ❤️ #whatif #eggs #parents #family #wholesome #science #fyp
 ```
 - Cover: `hatched_cover.jpg` (or the end card "Someone waited for you").
 - Sound: keep the original sound (the music is original).
