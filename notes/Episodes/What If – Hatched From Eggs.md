@@ -11,3 +11,4 @@ Series: [[Home|What If…?]]
 - Jokes first, then heartfelt: platypus checklist, a giant egg, a thicker shell, the 3 a.m. dad, grandma's blankets, the "egg's shower", hatcheries, incubation leave, hatch day cake and an awkward breakfast. Then the night watch, the crack, the faces through the shell, and "Someone waited for you. Call them today."
 - Voice: Liam/Onyx blend at speed 1.0, slowing to 0.93 for the heartfelt half.
 - Music: an original acoustic score. It goes playful through the jokes, becomes a sleepy music box at 3 a.m. and stops dead for the breakfast joke. Then a warm piano carries the ending.
+- 2026-12-10: stronger hook. It opens on the title and the egg line-up already on screen, and the giant human egg drops in with a thud in the first half second: "If humans hatched from eggs, you'd have spent your first months… inside a shell bigger than an ostrich egg."

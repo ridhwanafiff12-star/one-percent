@@ -16,7 +16,7 @@ Alternatives: `If Humans Laid Eggs, Dads Would Be in Trouble 🥚` · `What If W
 
 **Description**
 ```
-Every one of us started the same way: nine months inside our mother. But what if… we hatched? Giant eggs, 3 a.m. night shifts, grandma's blankets and incubation leave. Then one day, a tiny crack.
+If humans hatched from eggs, you'd have spent your first months inside a shell bigger than an ostrich egg. Giant eggs, 3 a.m. night shifts, grandma's blankets and incubation leave. Then one day, a tiny crack.
 
 Someone waited for you. Call them today. ❤️
 
