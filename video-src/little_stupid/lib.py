@@ -65,7 +65,7 @@ class World:
         c.max_bounces=3; c.diffuse_bounces=1; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=12; c.caustics_reflective=c.caustics_refractive=False
         try: c.denoising_prefilter='FAST'
         except Exception: pass
-        c.sample_clamp_indirect=3; s.render.use_persistent_data=True; s.render.resolution_x,s.render.resolution_y=res; s.render.resolution_percentage=100
+        c.sample_clamp_indirect=3; c.use_light_tree=False; s.render.use_persistent_data=True; s.render.resolution_x,s.render.resolution_y=res; s.render.resolution_percentage=100
         s.render.film_transparent=False; s.render.use_compositing=False; s.render.use_sequencer=False; s.view_settings.view_transform='AgX'
         try: s.view_settings.look='AgX - Medium High Contrast'
         except Exception: pass
@@ -99,19 +99,24 @@ class World:
         if disc:
             R=math.cos(rad(disc)); e=N.sm(R-.00012*disc,R+.00012*disc,k); c=N.mix(e,c,dc or tuple(3.2*x for x in w.M['hs']))
         lp=N.new('ShaderNodeLightPath'); bg=N.new('ShaderNodeBackground'); N.put(bg.inputs[0],c); N.put(bg.inputs[1],N.m('ADD',N.m('MULTIPLY',lp.outputs['Is Camera Ray'],1-w.M['amb']),w.M['amb']))
-        o=N.new('ShaderNodeOutputWorld'); N.l.new(bg.outputs[0],o.inputs[0]); w.WN=N
+        c2=N.mix(N.m('POWER',N.sm(-.02,w.M.get('ztop',.75),z),.8),w.haze(N,d),w.M['zen']); b2=N.new('ShaderNodeBackground'); N.put(b2.inputs[0],c2); b2.inputs[1].default_value=w.M['amb']; bg.inputs[1].default_value=1
+        for l in list(bg.inputs[1].links): N.l.remove(l)
+        o=N.new('ShaderNodeOutputWorld'); N.l.new(N.shmix(lp.outputs['Is Camera Ray'],b2.outputs[0],bg.outputs[0]),o.inputs[0]); w.WN=N
     def air(w,N,sh,alpha=None):
         "aerial perspective: blend any shader into the haze with distance, thinner with height"
         cd=N.new('ShaderNodeCameraData'); g=N.new('ShaderNodeNewGeometry'); d=N.v('SCALE',g.outputs['Incoming'],scale=-1.0)
         z=N.m('DIVIDE',N.m('MAXIMUM',N.xyz(g.outputs['Position'])[2],.5),w.M['H']); hf=N.m('DIVIDE',N.m('SUBTRACT',1,N.m('EXPONENT',N.m('MULTIPLY',z,-1))),z)
         f=N.m('SUBTRACT',1,N.m('EXPONENT',N.m('MULTIPLY',N.m('MULTIPLY',cd.outputs['View Distance'],-1/w.M['L']),hf)))
         f=N.m('MULTIPLY',f,N.new('ShaderNodeLightPath').outputs['Is Camera Ray']); return N.shmix(f,sh,N.emit(w.haze(N,d)))
-    def mat(w,name,build):
+    def mat(w,name,build,avg=None):
         if name in w.mats: return w.mats[name]
         m=bpy.data.materials.new(name)
         try: m.use_nodes=True
         except Exception: pass
-        N=NT(m.node_tree); N.n.clear(); sh=w.air(N,build(N)); o=N.new('ShaderNodeOutputMaterial'); N.l.new(sh,o.inputs[0]); w.mats[name]=m; m['k']=name; return m
+        N=NT(m.node_tree); N.n.clear(); sh=w.air(N,build(N))
+        if avg: # bounced rays only need the average colour, not the noise
+            q=N.new('ShaderNodeBsdfDiffuse'); N.put(q.inputs[0],avg); sh=N.shmix(N.new('ShaderNodeLightPath').outputs['Is Camera Ray'],q.outputs[0],sh)
+        o=N.new('ShaderNodeOutputMaterial'); N.l.new(sh,o.inputs[0]); m.cycles.emission_sampling='NONE'; w.mats[name]=m; m['k']=name; return m
     def pbr(w,name,col,rough=.6,metal=0,emit=None,es=0,bump=None,spec=.3,coat=0):
         def b(N):
             p=N.new('ShaderNodeBsdfPrincipled'); N.put(p.inputs['Base Color'],col); p.inputs['Roughness'].default_value=rough; p.inputs['Metallic'].default_value=metal; p.inputs['Specular IOR Level'].default_value=spec; p.inputs['Coat Weight'].default_value=coat
@@ -129,7 +134,7 @@ class World:
             if seam:
                 fr=N.m('ABSOLUTE',N.m('SUBTRACT',N.m('FRACT',N.m('DIVIDE',z,seam)),.5)); l=N.sm(.488,.499,fr); c=N.mix(N.m('MULTIPLY',l,.6),c,(.03,.024,.02)); h=N.m('SUBTRACT',h,l)
             p=N.new('ShaderNodeBsdfDiffuse'); N.put(p.inputs[0],c); bn=N.new('ShaderNodeBump'); bn.inputs['Strength'].default_value=.55; bn.inputs['Distance'].default_value=.25; N.put(bn.inputs['Height'],h); N.l.new(bn.outputs[0],p.inputs['Normal']); return p.outputs[0]
-        return w.mat(name,b)
+        return w.mat(name,b,tuple(.72*x for x in col))
     def sand(w,col=(.46,.30,.17),col2=(.36,.215,.115),wind=20,rip=1.0):
         def b(N):
             P=N.new('ShaderNodeNewGeometry').outputs['Position']; dist=N.new('ShaderNodeCameraData').outputs['View Distance']; x=N.xyz(P)
@@ -140,7 +145,7 @@ class World:
             h=N.m('ADD',r(.16,1.1,.5,7,.012),N.m('ADD',r(1.3,.16,4,60,.055),r(9,.03,22,420,.26)))
             bn=N.new('ShaderNodeBump'); bn.inputs['Strength'].default_value=min(rip,1); bn.inputs['Distance'].default_value=1.0*max(rip,1); N.put(bn.inputs['Height'],h)
             p=N.new('ShaderNodeBsdfDiffuse'); N.put(p.inputs[0],c); p.inputs[1].default_value=.5; N.l.new(bn.outputs[0],p.inputs['Normal']); return p.outputs[0]
-        return w.mat('sand',b)
+        return w.mat('sand',b,tuple((p+q)/2 for p,q in zip(col,col2)))
     # ---------- terrain ----------
     def dunes(w,amp=16,lam=170,wind=20,flat=(),seed=None,base=0,carve=None):
         "returns h(x,y); flat=[(x,y,r_inner,r_outer,z)]"
@@ -170,15 +175,15 @@ class World:
         V=np.array([[-width/2,0,0],[width/2,0,0],[width/2,0,height],[-width/2,0,height]]); me=mesh('veil',V,np.array([[0,1,2,3]]),smooth=False); m=bpy.data.materials.new('veil')
         try: m.use_nodes=True
         except Exception: pass
-        N=NT(m.node_tree); N.n.clear(); P=N.new('ShaderNodeTexCoord').outputs['Object']; x=N.xyz(P); tv=N.new('ShaderNodeValue'); cx=N.new('ShaderNodeCombineXYZ')
+        N=NT(m.node_tree); N.n.clear(); P=N.new('ShaderNodeTexCoord').outputs['Object']; x=N.xyz(P); oi=N.new('ShaderNodeObjectInfo'); tv=N.new('ShaderNodeMath'); tv.operation='MULTIPLY'; N.l.new(N.xyz(oi.outputs['Color'])[0],tv.inputs[0]); tv.inputs[1].default_value=100; cx=N.new('ShaderNodeCombineXYZ')
         N.put(cx.inputs[0],N.m('ADD',N.m('DIVIDE',x[0],height*1.6/scale),N.m('MULTIPLY',tv.outputs[0],-speed/(height*1.6/scale)))); N.put(cx.inputs[2],N.m('DIVIDE',x[2],height*.55/scale)); cx.inputs[1].default_value=seed
         n=N.noise(cx.outputs[0],1.7,5,.58,w=N.m('MULTIPLY',tv.outputs[0],.22),dist=.4); v=N.m('DIVIDE',x[2],height)
         a=N.m('MULTIPLY',N.sm(.34,.78,n),N.m('MULTIPLY',N.m('POWER',N.m('SUBTRACT',1,v,clamp=True),1.7),N.sm(0,.05,v))); a=N.m('MULTIPLY',a,N.sm(1,.6,N.m('ABSOLUTE',N.m('DIVIDE',x[0],width/2))))
         lp=N.new('ShaderNodeLightPath'); a=N.m('MULTIPLY',N.m('MULTIPLY',a,dens),lp.outputs['Is Camera Ray']); g=N.new('ShaderNodeNewGeometry'); hz=col or N.mix(.25,w.haze(N,N.v('SCALE',g.outputs['Incoming'],scale=-1.0)),w.M['hs'])
-        o=N.new('ShaderNodeOutputMaterial'); N.l.new(N.shmix(a,N.new('ShaderNodeBsdfTransparent').outputs[0],N.emit(hz)),o.inputs[0]); ob=w.add('veil',me,loc,(0,0,rad(-face)),1,m); ob.visible_shadow=False; ob.visible_diffuse=False
-        w.veils=getattr(w,'veils',[])+[tv]; return ob
+        o=N.new('ShaderNodeOutputMaterial'); N.l.new(N.shmix(a,N.new('ShaderNodeBsdfTransparent').outputs[0],N.emit(hz)),o.inputs[0]); m.cycles.emission_sampling='NONE'; ob=w.add('veil',me,loc,(0,0,rad(-face)),1,m); ob.visible_shadow=False; ob.visible_diffuse=False
+        w.veils=getattr(w,'veils',[])+[ob]; return ob
     def tick(w,t):
-        for v in getattr(w,'veils',[]): v.outputs[0].default_value=t
+        for v in getattr(w,'veils',[]): v.color=(t/100,0,0,1)
     def look(w,p,tgt,fov=40,roll=0,focus=None,fstop=None):
         p=Vector(p); q=(Vector(tgt)-p).to_track_quat('-Z','Y'); w.cam.location=p; w.cam.rotation_mode='QUATERNION'; w.cam.rotation_quaternion=q@Matrix.Rotation(rad(roll),4,'Z').to_quaternion(); d=w.cam.data; d.angle=rad(fov)
         if focus is not None: d.dof.use_dof=True; d.dof.focus_distance=(Vector(focus)-p).length; d.dof.aperture_fstop=fstop or 1.4
@@ -303,8 +308,8 @@ def tiegeo(neck,fw,up,wind,t,amt=.8,L=.62,n=18):
     "ribbon that hangs from the neck and streams in the wind (all in the person's local space)"
     p=np.array(neck,float); fw=np.array(fw); dn=-np.array(up); W=np.array([*wind,0.]); wl=np.linalg.norm(W); W=W/wl if wl>1e-6 else np.zeros(3); V=[]; side=np.cross(dn,fw); side/=np.linalg.norm(side)
     for i in range(n):
-        s=i/(n-1); k=amt*ss(.18,.6,s) if wl>1e-6 else 0; d=dn*(1-k)+W*k+np.array([0,0,.35*math.sin(6.5*s-9*t)+.12*math.sin(11*s-15*t+1)])*k+np.array([.3*math.sin(5*s-7*t),.2*math.cos(4*s-8*t),0])*k; d/=np.linalg.norm(d); p=p+d*L/(n-1)
-        wd=(.020+.026*s) if i<n-2 else (.03 if i==n-2 else .004); wv=side*(1-.5*k)+np.array([0,0,.5*k]); wv/=np.linalg.norm(wv); q=p+fw*(.022+.055*ss(0,.22,s)); V+=[q-wv*wd,q+wv*wd]
+        s=i/(n-1); k=amt*ss(.18,.6,s) if wl>1e-6 else 0; d=dn*(1-k)+W*k+np.array([0,0,.35*math.sin(6.5*s-9*t)+.12*math.sin(11*s-15*t+1)])*k+np.array([.3*math.sin(5*s-7*t),.2*math.cos(4*s-8*t),0])*k; d/=np.linalg.norm(d); p=p+d*L/(n-1); b=(p-np.array(neck))@fw; p=p-fw*min(0,b)  # never sinks into the coat
+        wd=(.020+.026*s) if i<n-2 else (.03 if i==n-2 else .004); wv=side*(1-.5*k)+np.array([0,0,.5*k]); wv/=np.linalg.norm(wv); q=p+fw*(.022+.070*ss(0,.22,s)); V+=[q-wv*wd,q+wv*wd]
     V=np.array(V); F=[[2*i,2*i+1,2*i+3,2*i+2] for i in range(n-1)]; return V,np.array(F)
 def walkpose(ph,lean=6,arms=1,brief=False):
     a=2*math.pi*ph; sL,sR=math.sin(a),math.sin(a+math.pi); kn=lambda s,p: 6+46*max(0,math.sin(p+1.9))**2

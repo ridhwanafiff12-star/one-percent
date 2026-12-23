@@ -46,7 +46,7 @@ def splash(w,x,y,t0,s=1,seed=1):
         for b in B: b.at(u)
         if 0<u<.95:
             R=.35+2.1*u*s; H=max(0,2.6*s*u*4*(1-u/.95)*.42); a=np.arange(n)*2*math.pi/n; k=1+.35*np.sin(a*9+1)+.2*np.sin(a*17); V=[]; 
-            for j,(q,z) in enumerate(((1,0),(1.05,.45),(1.16,.8),(1.3,1))): V.append(np.stack([x+R*q*np.cos(a),y+R*q*np.sin(a),-.17+H*z*(1 if j<2 else k)],1))
+            for j,(q,z) in enumerate(((1,0),(1.05,.45),(1.16,.8),(1.3,1))): V.append(np.stack([x+R*q*np.cos(a),y+R*q*np.sin(a),-.17+H*z*(k if j>1 else 0*a+1)],1))
             V=np.concatenate(V); F=[[j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i] for j in range(3) for i in range(n)]; setverts(cr,V,np.array(F))
         else: setverts(cr,*octa(np.array([[0,0,-900.]]),[.001]))
     return f
@@ -145,7 +145,7 @@ def s10(D):
     return w,u
 @shot(L0[15]-.12,1)
 def s11(D):
-    w=World('gold',az=-150,seed=17,el=24,L=500); w.dunes(amp=12,flat=[(0,0,4,30,0)]); w.terrain(w.h,(0,-5),0); m=Man(w,dict(STAND,head=4),-.85,0,-90,wind=(.3,1),amt=.4,res=.010); t0=1.62; G=[Burst(w,(x,0,.03),420,1.9,1.5,.020,w.pbr('gr',(.45,.30,.17),1),i,spread=.35) for i,x in enumerate((-.4,.3,.9))]; c=cam(w,((.1,-5.6,1.15),(.1,0,.95),38),((.1,-5.1,1.0),(.1,0,.85),38),D)
+    w=World('gold',az=-150,seed=17,el=24,L=500); w.dunes(amp=12,flat=[(0,0,4,30,0)]); w.terrain(w.h,(0,-5),0); m=Man(w,dict(STAND,head=4),-.85,0,-90,wind=(.3,1),amt=.4,res=.010); t0=1.62; G=[Burst(w,(x,0,.03),420,1.9,1.5,.020,w.pbr('gr',(.45,.30,.17),1),i,spread=.35) for i,x in enumerate((-.4,.3,.9))]; c=cam(w,((.06,-7.4,1.2),(.06,0,1.0),38),((.06,-6.9,1.05),(.06,0,.9),38),D)
     def u(t):
         k=max(0,min(1,(t-.35)/(t0-.35))); a=90*k**3.2; b=0
         if t>t0: b=3.5*math.exp(-(t-t0)*8)*abs(math.sin((t-t0)*16))
@@ -157,7 +157,7 @@ def s11(D):
 @shot(L0[16]-.4)
 def s12(D):
     w=World('gold',az=-128,seed=18,el=15,L=750); w.dunes(amp=8,flat=[(0,60,34,90,0)]); w.terrain(w.h,(0,-14),0); st=w.stone('tt',(.44,.34,.24),.12,0); A='/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
-    text3d(w,'DECISION',9.6,7,st,(0,60,8.0),(0,0,rad(-3)),bev=.06); text3d(w,'FATIGUE',10.6,7,st,(0,60,-.6),(0,0,rad(3)),bev=.06); m=Man(w,x=-2.6,y=22,yaw=-14,walk=True,wind=(-1,0),res=.016); w.dust((0,50,-1),120,13,dens=.6,seed=10); c=cam(w,((-6,-24,2.0),(0,60,13.5),40),((5,-18,2.0),(0,60,12.8),39),D)
+    text3d(w,'DECISION',9.6,7,st,(0,60,8.0),(0,0,rad(-3)),bev=.06); text3d(w,'FATIGUE',10.6,7,st,(0,60,-.6),(0,0,rad(3)),bev=.06); m=Man(w,x=-2.6,y=22,yaw=-14,walk=True,wind=(-1,0),res=.016); w.dust((0,50,-1),120,13,dens=.6,seed=10); c=cam(w,((-5,-26,2.0),(0,60,13.5),46),((4,-22,2.0),(0,60,12.8),45),D)
     def u(t): m.at(t); w.tick(t); c(t)
     return w,u
 def doorm(w): return withm(doormesh(),w.pbr('dfr',(.13,.075,.04),.6),w.pbr('dsl',(.34,.20,.10),.55),w.pbr('dpn',(.24,.13,.065),.55),w.pbr('dkn',(.7,.5,.2),.25,1))
@@ -167,7 +167,7 @@ def s13(D):
     for i in range(-15,16):
         for j in range(44):
             x=i*4.6+R.normal(0,.7); y=j*5.2+R.normal(0,.8)
-            if abs(x)<2 and 8<y<16: continue
+            if abs(x)<3.4 and -1<y<17: continue
             w.add('d',d,(x,y,w.h(x,y)-.1),(R.normal(0,.03),R.normal(0,.03),R.normal(0,.35)))
     m=Man(w,x=0,y=7,yaw=0,walk=True,brief=True,v=1.0,wind=(-1,0),res=.018); w.dust((0,120,0),300,18,dens=.5,seed=11); c=cam(w,((-7,-14,12.5),(0,34,1.5),44),((6,-9,17),(0,38,1),44),D)
     def u(t): m.at(t); w.tick(t); c(t)
@@ -242,9 +242,9 @@ def s22(D):
     w=World('night',az=-60,seed=28,stars=1.3,L=1500); w.dunes(amp=9,lam=260,flat=[(0,-8,30,95,0)]); w.terrain(w.h,(0,-24),0); bed(w,(0,0,-.08),180); me=personmesh(LIE,.02); w.dress(me); w.add('l',me,(0,0,.86),(rad(90),0,rad(180))); w.point((0,.3,1.5),14,(.55,.78,1),r=.1)
     def pl(N):
         P=N.new('ShaderNodeTexCoord').outputs['Object']; n=N.noise(N.v('MULTIPLY',P,(.0006,.0006,.006)),1,6,.6,dist=.6); p=N.new('ShaderNodeBsdfDiffuse'); N.put(p.inputs[0],N.mix(N.sm(.3,.7,n),(1.3,.72,.42),(2.9,2.2,1.6))); return p.outputs[0]
-    m=bpy.data.materials.new('pl'); m.use_nodes=True; N=NT(m.node_tree); N.n.clear(); o=N.new('ShaderNodeOutputMaterial'); N.l.new(pl(N),o.inputs[0]); pr=w.add('planet',ball(2300,6),(500,9000,4700),(rad(20),rad(-24),0),1,m); pr.visible_shadow=False
+    m=bpy.data.materials.new('pl'); m.use_nodes=True; m.cycles.emission_sampling='NONE'; N=NT(m.node_tree); N.n.clear(); o=N.new('ShaderNodeOutputMaterial'); N.l.new(pl(N),o.inputs[0]); pr=w.add('planet',ball(2300,6),(500,9000,4700),(rad(20),rad(-24),0),1,m); pr.visible_shadow=False
     def rg(N): P=N.new('ShaderNodeTexCoord').outputs['Object']; r=N.v('LENGTH',P); a=N.m('MULTIPLY',N.sm(.30,.62,N.noise(N.v('SCALE',(1,0,0),scale=N.m('MULTIPLY',r,.004)),1,5,.7)),.8); return N.shmix(a,N.new('ShaderNodeBsdfTransparent').outputs[0],N.emit((.62,.48,.36),.55))
-    n=160; a=np.arange(n)*2*math.pi/n; V=np.concatenate([np.stack([R*np.cos(a),R*np.sin(a),0*a],1) for R in(3000,4900)]); F=[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)]; m2=bpy.data.materials.new('rg'); m2.use_nodes=True; N=NT(m2.node_tree); N.n.clear(); o=N.new('ShaderNodeOutputMaterial'); N.l.new(rg(N),o.inputs[0]); q=w.add('ring',mesh('ring',V,np.array(F)),(500,9000,4700),(rad(20),rad(-24),0),1,m2); q.visible_shadow=False; c=cam(w,((0,-17,2.0),(0,60,23),54),((0,-19,2.8),(0,60,24.5),54),D)
+    n=160; a=np.arange(n)*2*math.pi/n; V=np.concatenate([np.stack([R*np.cos(a),R*np.sin(a),0*a],1) for R in(3000,4900)]); F=[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)]; m2=bpy.data.materials.new('rg'); m2.use_nodes=True; m2.cycles.emission_sampling='NONE'; N=NT(m2.node_tree); N.n.clear(); o=N.new('ShaderNodeOutputMaterial'); N.l.new(rg(N),o.inputs[0]); q=w.add('ring',mesh('ring',V,np.array(F)),(500,9000,4700),(rad(20),rad(-24),0),1,m2); q.visible_shadow=False; c=cam(w,((0,-17,2.0),(0,60,23),54),((0,-19,2.8),(0,60,24.5),54),D)
     def u(t): w.tick(t); c(t)
     return w,u
 @shot(L0[31]-.2,1)
@@ -330,7 +330,7 @@ def sitscene(D,a,b,mood='gold',brn=False,res=.012,**k):
     def u(t): m.at(t); w.tick(t); c(t)
     return w,u
 @shot(L0[40]-.2)
-def s31(D): return sitscene(D,((1.9,-4.0,14.9),(0,2.5,15.3),42),((1.2,-4.8,15.2),(0,2.5,15.6),42),az=-19,el=11,disc=3.2,disc_col=(3.2,1.8,.8),L=620)
+def s31(D): return sitscene(D,((1.6,-4.3,14.9),(.38,.6,15.35),42),((1.3,-5.0,15.2),(.35,.6,15.5),42),az=-7,el=11,disc=3.2,disc_col=(3.2,1.8,.8),L=620)
 @shot(L0[41]-.25)
 def s32(D):
     w=World('gold',az=72,seed=38,el=13,L=420,disc=0,amb=.75); w.dunes(amp=14); w.terrain(w.h,(-1.5,-1.2),50); z=w.h(0,0); m=Man(w,dict(STAND,head=-10),0,0,-116,wind=(-.5,-1),amt=.8,res=.0065); w.dust((22,22,z-3),70,11,face=45,dens=.45,seed=25); c=cam(w,((-.62,-1.50,z+1.66),(.13,.10,z+1.63),30),((-.88,-1.22,z+1.68),(.13,.12,z+1.64),27),D)
