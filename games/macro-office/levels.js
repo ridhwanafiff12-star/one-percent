@@ -126,12 +126,90 @@ export const LEVELS = [
     start: 'Sub TeamReport()\n  Dim data As Worksheet, rep As Worksheet\n  Dim i As Long, r As Long, total As Double\n  Set data = Worksheets("Data")\n  Set rep = Worksheets("Report")\n  \nEnd Sub',
     code: sub('TeamReport', ['  Dim data As Worksheet, rep As Worksheet', 'Variables for the sheets.'], ['  Dim i As Long, r As Long, total As Double', 'Two counters and a sum.'], ['  Set data = Worksheets("Data")', '"data" means the Data sheet.'], ['  Set rep = Worksheets("Report")', '"rep" means the Report sheet.'], ['  For r = 2 To 4', 'Go through the teams in the report.'], ['    total = 0', 'Start from zero for every team. This is easy to forget!'], ['    For i = 2 To 6', 'Go through every sale.'], ['      If data.Cells(i, 2).Value = rep.Cells(r, 1).Value Then', 'The right team?'], ['        If Month(data.Cells(i, 1).Value) = rep.Range("B1").Value Then', 'The right month?'], ['          total = total + data.Cells(i, 3).Value', 'Both are right: add it.'], ['        End If', 'The month check ends.'], ['      End If', 'The team check ends.'], ['    Next i', 'Go to the next sale.'], ['    rep.Cells(r, 2).Value = total', 'Write the sum for this team.'], ['  Next r', 'Go to the next team.']),
     end: 'You can build reports', learn: 'You wrote a real monthly report by yourself. Now open the toolbox, copy the full version, and try it on a copy of your own file.' },
+
+  /* Chapter 5: your own tools */
+  { title: 'Both must be true', say: 'Call only the people who owe more than 100 and are also late.', grid: [['Name', 'Owes', 'Days late', 'Call'], ['Ali', 150, 10], ['Bea', 300, 0], ['Chen', 40, 20], ['Dina', 220, 3]], other: [['Name', 'Owes', 'Days late', 'Call'], ['Eli', 20, 0], ['Fay', 101, 1], ['Gus', 100, 9], ['Hana', 500, 0]],
+    code: sub('WhoToCall', ['  Dim i As Long', 'A box to count with.'], ['  For i = 2 To 5', 'Go through the people.'], ['    If Cells(i, 2).Value > 100 [[And]] Cells(i, 3).Value > 0 Then', 'And means both questions must be true.'], ['      Cells([[i]], 4).Value = "Yes"', 'Only reached when both are true.'], ['    End If', 'The If ends here.'], ['  Next i', 'Go to the next person.']), chips: ['Or', '&', '2'],
+    learn: 'And: every part must be true. Or: one true part is enough. If a list has too many results, check whether you wrote Or by mistake.' },
+  { title: 'Your own function', say: 'Excel has no function for our 10% service fee. Make one!', grid: [['Item', 'Price', 'With fee'], ['Tea', 30], ['Cake', 80], ['Juice', 60]], other: [['Item', 'Price', 'With fee'], ['Soup', 50], ['Rice', 20], ['Fish', 110]],
+    code: [...sub('FillPrices', ['  Dim i As Long', 'A box to count with.'], ['  For i = 2 To 4', 'Go through the items.'], ['    Cells(i, 3).Value = [[WithFee]](Cells(i, 2).Value)', 'Send the price to the function. It sends the answer back.'], ['  Next i', 'Go to the next item.']), ['', 'An empty line, to make it easier to read.'],
+      ['Function WithFee(price As Double) As Double', 'A Function gives an answer back. It needs one input, called price.'], ['  WithFee = [[price]] * 1.1', 'Put the answer in the name of the function. That is how it goes back.'], ['End Function', 'The function stops here.']], chips: ['Sub', 'FillPrices', 'i'],
+    learn: 'A Sub does a job. A Function gives an answer. In real Excel you can even type =WithFee(B2) in a cell. When the fee changes, you fix one line only.' },
+  { title: 'Give a Sub information', say: 'One small macro can paint any row. Tell it which row!', grid: [['Task', 'Status'], ['Email', 'Done'], ['Report', 'Open'], ['Call', 'Done']], other: [['Task', 'Status'], ['Email', 'Open'], ['Report', 'Done'], ['Call', 'Open']],
+    code: [...sub('PaintDone', ['  Dim i As Long', 'A box to count with.'], ['  For i = 2 To 4', 'Go through the tasks.'], ['    If Cells(i, 2).Value = "Done" Then PaintRow [[i]]', 'Call PaintRow and send it the row number. No brackets needed here.'], ['  Next i', 'Go to the next task.']), ['', 'An empty line.'],
+      ['Sub PaintRow(r As Long)', 'This Sub needs one input: a row number. Inside, it is called r.'], ['  Range(Cells([[r]], 1), Cells(r, 2)).Interior.Color = vbGreen', 'Paint from column 1 to column 2 on that row.'], ['End Sub', 'Go back to the macro that called this one.']], chips: ['2', '"i"'],
+    learn: 'Inputs (also called arguments) make one macro useful in many places. If you copy and paste the same lines, make a Sub with an input instead.' },
+  { title: 'Can it change my box?', say: 'AddTen gets x and changes it. What will end up in A1?', grid: [[], [], []], ask: ['5', '15', '10'], answer: '15',
+    code: [...sub('Main', ['  Dim x As Long', 'A box called x.'], ['  x = 5', 'Put 5 in it.'], ['  AddTen x', 'Send x to AddTen.'], ['  Range("A1").Value = x', 'Is it still 5?']), ['', 'An empty line.'], ['Sub AddTen(n As Long)', 'VBA sends the real box, not a copy. So n is another name for x.'], ['  n = n + 10', 'This changes n, and x too.'], ['End Sub', 'Go back to Main.']],
+    learn: 'This surprises many people! Write ByVal before the input, like Sub AddTen(ByVal n As Long), and the Sub gets a copy. Then your x stays safe.' },
+  { title: 'Ask a question', say: 'Ask which team to add up. The game types the answer for you. Stop if it is empty.', grid: { Data: SALES, Report: [['Team', 'Total'], ['', '']] }, answers: ['North'], other: { Data: SALES, Report: [['Team', 'Total'], ['', '']] }, otherAnswers: [''],
+    code: sub('AskTeam', ['  Dim team As String', 'A box for the answer.'], ['  team = [[InputBox]]("Which team?")', 'Show a box where the user can type.'], ['  If team = [[""]] Then Exit Sub', 'Empty means they typed nothing or tapped Cancel. Stop here.'], ['  With Worksheets("Data")', 'Lines that need Data can start with a dot.'], ['    Worksheets("Report").Range("B2").Value = WorksheetFunction.SumIf(.Range("B:B"), team, .Range("C:C"))', 'Add up the money for that team.'], ['  End With', 'Finished with Data.'], ['  Worksheets("Report").Range("A2").Value = team', 'Write the name of the team.']), chips: ['MsgBox', '"team"', '0'],
+    learn: 'InputBox always gives text back. Always handle the empty answer, because people do tap Cancel.' },
+  { title: 'Are you sure?', say: 'Ask before you clear the list. In this game the answer is always Yes.', grid: [['Name', 'Hours'], ['Ali', 8], ['Bea', 5], ['Chen', 6]],
+    end: 'You make your own tools', code: sub('ClearList', ['  If MsgBox("Clear the list?", [[vbYesNo]]) = [[vbYes]] Then', 'Show Yes and No buttons, and check which one was tapped.'], ['    Range("A2:B10").ClearContents', 'Only when the answer was Yes.'], ['    MsgBox "The list is empty now."', 'Tell the user it is done.'], ['  End If', 'The If ends here.']), chips: ['vbNo', 'vbOKOnly', 'vbOK'],
+    learn: 'Ask before anything that deletes, because Ctrl + Z cannot bring it back. Use brackets with MsgBox when you want its answer, and no brackets when you only show text.' },
+
+  /* Chapter 6: errors and bugs */
+  { title: 'Be a detective', say: 'The sum is too small! Run it, watch what Debug.Print tells you, then fix it.', grid: [['Day', 'Sales'], ['Mon', 10], ['Tue', 25], ['Wed', 5], ['Thu', 40]], other: [['Day', 'Sales'], ['Mon', 3], ['Tue', 4], ['Wed', 8]], rows: 5, bug: ['3'],
+    code: sub('FindTheBug', ['  Dim i As Long, lastRow As Long, total As Double', 'The variables we need.'], ['  lastRow = Cells(Rows.Count, 1).End(xlUp).Row', 'Find the last filled row.'], ['  For i = [[2]] To lastRow', 'Which row is the first real sale?'], ['    total = total + Cells(i, 2).Value', 'Keep a running sum.'], ['    Debug.Print Cells(i, 1).Value, total', 'Write a note for yourself. The sheet does not change.'], ['  Next i', 'Go to the next day.'], ['  Range("D1").Value = total', 'Write the sum.']), chips: ['1', '4'],
+    learn: 'Debug.Print writes in the Immediate window (Ctrl + G in Excel). Do not guess where a bug is: print the values and look. F8 goes line by line, and F9 makes the macro pause at a line.' },
+  { title: 'Catch the crash', say: 'Someone typed n/a in the sales. Show a kind message instead of a crash.', grid: [['Day', 'Sales', 'Result'], ['Mon', 10], ['Tue', 'n/a'], ['Wed', 5]], other: [['Day', 'Sales', 'Result'], ['Mon', 10], ['Tue', 20], ['Wed', 5]],
+    code: sub('SafeTotal', ['  Dim i As Long, total As Double', 'A counter and a sum.'], ['  On Error GoTo [[Problem]]', 'If any line below fails, jump to the line called Problem.'], ['  For i = 2 To 4', 'Go through the days.'], ['    total = total + Cells(i, 2).Value', 'This fails when the cell holds text.'], ['  Next i', 'Go to the next day.'], ['  Range("C2").Value = total', 'Everything went well.'], ['  [[Exit Sub]]', 'Stop here, or the lines below would run too.'], ['Problem:', 'A label. The colon at the end makes it a place to jump to.'], ['  Range("C2").Value = "Check row " & i', 'i still holds the row that failed.']), chips: ['0', 'Exit For', 'End If'],
+    learn: 'This is the standard shape for a safe macro: On Error GoTo at the top, Exit Sub before the label, and a clear message after it. Err.Description tells you what went wrong.' },
+  { title: 'Not in the list', say: 'Cake has no price yet, so VLookup crashes. Write Not found instead.', grid: { Orders: [['Item', 'Price'], ['Tea', ''], ['Cake', ''], ['Coffee', '']], Prices: [['Item', 'Price'], ['Coffee', 5], ['Tea', 3]] }, other: { Orders: [['Item', 'Price'], ['Coffee', ''], ['Tea', ''], ['Juice', '']], Prices: [['Item', 'Price'], ['Coffee', 6], ['Tea', 4]] },
+    end: 'You can fix problems', code: sub('SafeLookup', ['  Dim list As Range, i As Long, price As Double', 'The price list, a counter and one price.'], ['  Set list = Worksheets("Prices").Range("A:B")', 'Names in A, prices in B.'], ['  With Worksheets("Orders")', 'Lines that start with a dot belong to Orders.'], ['    For i = 2 To 4', 'Go through the orders.'], ['      price = [[0]]', 'Forget the last price. Without this, an old price stays in the box!'], ['      On Error [[Resume Next]]', 'If the next line fails, just carry on.'], ['      price = WorksheetFunction.VLookup(.Cells(i, 1).Value, list, 2, False)', 'When the item is missing, this fails and price stays 0.'], ['      On Error GoTo 0', 'Show errors again from here.'], ['      If price = 0 Then .Cells(i, 2).Value = "Not found" Else .Cells(i, 2).Value = price', 'Write the price, or a clear message.'], ['    Next i', 'Go to the next order.'], ['  End With', 'Finished with Orders.']), chips: ['1', 'GoTo 0'],
+    learn: 'Use On Error Resume Next for one line only, then switch it off with On Error GoTo 0. If you leave it on, it hides every mistake in your macro.' },
+
+  /* Chapter 7: bigger jobs */
+  { title: 'Cut the text', say: 'The letters before the dash are the office. Put them in column B.', grid: [['Code', 'Office'], ['KL-0042'], ['JHR-17'], ['P-900']], other: [['Code', 'Office'], ['SBH-1'], ['KL-88'], ['X-12345']],
+    code: sub('GetOffice', ['  Dim i As Long, code As String, dash As Long', 'A counter, one code, and the place of the dash.'], ['  For i = 2 To 4', 'Go through the codes.'], ['    code = Cells(i, 1).Value', 'Remember this code.'], ['    dash = [[InStr]](code, "-")', 'InStr finds where one text is inside another. In KL-0042 the dash is number 3.'], ['    Cells(i, 2).Value = [[Left]](code, dash - 1)', 'Take the letters before the dash.'], ['  Next i', 'Go to the next code.']), chips: ['Right', 'Len', 'Trim'],
+    learn: 'Left, Right and Mid cut text. InStr tells you where to cut, so it works for codes of any length. It gives 0 when nothing is found.' },
+  { title: 'Split the names', say: 'Put the first name in B and the family name in C.', grid: [['Full name', 'First', 'Family'], ['Ali Hassan'], ['Mei Tan'], ['Ravi Kumar']], other: [['Full name', 'First', 'Family'], ['Ana Silva'], ['Bo Lee'], ['Sam Hill']],
+    code: sub('SplitNames', ['  Dim i As Long, parts As Variant', 'A counter, and a box that will hold a list.'], ['  For i = 2 To 4', 'Go through the names.'], ['    parts = Split(Cells(i, 1).Value, " ")', 'Cut the text at every space. The pieces go into a list.'], ['    Cells(i, 2).Value = parts([[0]])', 'The first piece.'], ['    Cells(i, 3).Value = parts([[1]])', 'The second piece.'], ['  Next i', 'Go to the next name.']), chips: ['2', 'i'],
+    learn: 'A list with numbers is called an array. Split always starts counting at 0. You get error 9 when you ask for a piece that is not there, for example when someone has only one name.' },
+  { title: 'Until it is empty', say: 'Keep going while there is a name. Stop at the first empty cell.', grid: [['Name', 'Hours', 'Pay'], ['Ali', 8], ['Bea', 5], ['Chen', 6]], other: [['Name', 'Hours', 'Pay'], ['Dina', 4]], rows: 5,
+    code: sub('PayUntilEmpty', ['  Dim r As Long', 'The row we are on.'], ['  r = 2', 'Start under the headings.'], ['  Do While Cells(r, 1).Value [[<>]] ""', 'Repeat while the name is not empty.'], ['    Cells(r, 3).Value = Cells(r, 2).Value * 10', 'Write the pay.'], ['    r = [[r + 1]]', 'Go down one row. Forget this and the loop never ends!'], ['  Loop', 'Go back and check the name again.']), chips: ['=', 'r', '1'],
+    learn: 'Use For when you know how many times. Use Do While when you only know when to stop. If a macro hangs in Excel, press Esc or Ctrl + Break.' },
+  { title: 'Each name once', say: 'List every team in Report, but only one time.', grid: { Data: SALES, Report: [['Team'], [''], [''], ['']] }, other: { Data: [0, 1, 3, 2, 4, 5].map((k) => MORE[k]), Report: [['Team'], [''], [''], ['']] },
+    code: sub('ListTeams', ['  Dim rep As Worksheet, i As Long, outRow As Long, team As String', 'The report, two row counters and one team.'], ['  Set rep = Worksheets("Report")', '"rep" means the Report sheet.'], ['  outRow = 2', 'The next free row in Report.'], ['  For i = 2 To 6', 'Go through every sale.'], ['    team = Worksheets("Data").Cells(i, 2).Value', 'Remember this team.'], ['    If WorksheetFunction.[[CountIf]](rep.Range("A:A"), team) = 0 Then', 'How many times is it in the report already?'], ['      rep.Cells(outRow, 1).Value = team', 'Not there yet: write it.'], ['      outRow = [[outRow + 1]]', 'Move to the next free row.'], ['    End If', 'The If ends here.'], ['  Next i', 'Go to the next sale.']), chips: ['CountA', 'i + 1', 'Max'],
+    learn: 'CountIf = 0 means "I have not seen this yet". The same trick finds repeats: CountIf > 1.' },
+  { title: 'Last day of the month', say: 'Invoices must be paid by the last day of their month. Some months have 28 days, some 31!', grid: [['Invoice', 'Pay by'], [day(2026, 2, 10), ''], [day(2026, 4, 3), ''], [day(2026, 12, 25), '']], other: [['Invoice', 'Pay by'], [day(2028, 2, 1), ''], [day(2026, 1, 31), ''], [day(2026, 9, 9), '']],
+    code: sub('PayBy', ['  Dim i As Long, d As Date', 'A counter and a date.'], ['  For i = 2 To 4', 'Go through the invoices.'], ['    d = Cells(i, 1).Value', 'Remember this date.'], ['    Cells(i, 2).Value = DateSerial(Year(d), Month(d) + [[1]], [[0]])', 'Day 0 of the next month is the last day of this month.'], ['  Next i', 'Go to the next invoice.']), chips: ['30', '31'],
+    learn: 'DateSerial(year, month, day) builds a date, and it fixes numbers that are too big or too small. Month 13 becomes January of the next year.' },
+  { title: 'A row of boxes', say: 'One box for each month! Add every sale to the right box, then write them all.', grid: { Data: SALES, Report: [['Month', 'Sales'], [1, ''], [2, ''], [3, ''], [4, '']] }, other: { Data: MORE, Report: [['Month', 'Sales'], [1, ''], [2, ''], [3, ''], [4, '']] },
+    code: sub('MonthBoxes', ['  Dim totals(1 To 4) As Double', 'An array: four boxes with one name, numbered 1 to 4.'], ['  Dim i As Long, m As Long', 'A counter and a month number.'], ['  With Worksheets("Data")', 'Lines that start with a dot belong to Data.'], ['    For i = 2 To 6', 'Go through every sale.'], ['      m = Month(.Cells(i, 1).Value)', 'Which month is it?'], ['      totals([[m]]) = totals(m) + .Cells(i, 3).Value', 'Add the sale to the box of that month.'], ['    Next i', 'Go to the next sale.'], ['  End With', 'Finished with Data.'], ['  For m = 1 To [[4]]', 'Now go through the boxes.'], ['    Worksheets("Report").Cells(m + 1, 2).Value = totals(m)', 'Write each box in the report.'], ['  Next m', 'Go to the next box.']), chips: ['i', '3', '5'],
+    learn: 'Without an array you would need total1, total2, total3... For a whole year, use Dim totals(1 To 12).' },
+  { title: 'Fast lane', say: 'Raise every price by 2. Read all cells at once, change the list, write it back at once.', grid: [['Item', 'Price'], ['Tea', 3], ['Cake', 8], ['Juice', 6], ['Soup', 9]], other: [['Item', 'Price'], ['Rice', 1], ['Fish', 12], ['Egg', 2], ['Milk', 4]],
+    end: 'You can do big jobs', code: sub('FastPrices', ['  Dim list As Variant, i As Long', 'Variant can hold a whole block of cells.'], ['  list = Range("B2:B5").Value', 'Read all prices in one go. Now list(1, 1) is B2.'], ['  For i = 1 To [[UBound]](list)', 'UBound gives the last number of the list.'], ['    list([[i]], 1) = list(i, 1) + 2', 'Change the list, not the sheet. Row first, then column.'], ['  Next i', 'Go to the next one.'], ['  Range("B2:B5").Value = list', 'Write everything back in one go.']), chips: ['LBound', '1', '2'],
+    learn: 'Every visit to a cell takes time. With thousands of rows, reading and writing once can turn minutes into seconds. A list from cells always starts at 1, not 0.' },
+
+  /* Chapter 8: no pieces again */
+  { title: 'Write a function', write: true, say: 'Finish Discount: from 100 and up, take 10% off (price * 0.9). Below 100, the price stays the same.', grid: [['Item', 'Price', 'To pay'], ['Bag', 200], ['Cap', 40], ['Shoes', 100]], other: [['Item', 'Price', 'To pay'], ['Pen', 99], ['Desk', 300], ['Lamp', 60]],
+    start: 'Sub FillToPay()\n  Dim i As Long\n  For i = 2 To 4\n    Cells(i, 3).Value = Discount(Cells(i, 2).Value)\n  Next i\nEnd Sub\n\nFunction Discount(price As Double) As Double\n  \nEnd Function',
+    code: [...sub('FillToPay', ['  Dim i As Long', 'A box to count with.'], ['  For i = 2 To 4', 'Go through the items.'], ['    Cells(i, 3).Value = Discount(Cells(i, 2).Value)', 'Ask the function for the answer.'], ['  Next i', 'Go to the next item.']), ['', 'An empty line.'], ['Function Discount(price As Double) As Double', 'Needs a price, gives a price back.'], ['  If price >= 100 Then', '100 itself counts too, so >= and not >.'], ['    Discount = price * 0.9', 'The answer goes into the name of the function.'], ['  Else', 'Below 100...'], ['    Discount = price', '...nothing changes. Forget this and the answer is 0.'], ['  End If', 'The If ends here.'], ['End Function', 'The answer goes back.']],
+    learn: 'Every path in a function should set the answer. If one path forgets, the function gives 0 or empty text.' },
+  { title: 'Count the late ones', write: true, say: 'Count the bills that are late (days above 0) and not paid (No). Write the count in D2.', grid: [['Bill', 'Days late', 'Paid', 'Count'], ['A1', 12, 'No'], ['A2', 5, 'Yes'], ['A3', 0, 'No'], ['A4', 3, 'No']], other: [['Bill', 'Days late', 'Paid', 'Count'], ['B1', 0, 'No'], ['B2', 1, 'No'], ['B3', 9, 'Yes'], ['B4', 7, 'Yes']],
+    start: 'Sub CountLate()\n  Dim i As Long, n As Long\n  \nEnd Sub',
+    code: sub('CountLate', ['  Dim i As Long, n As Long', 'A counter for the rows and one for the late bills.'], ['  For i = 2 To 5', 'Go through the bills.'], ['    If Cells(i, 2).Value > 0 And Cells(i, 3).Value = "No" Then', 'Late, and not paid.'], ['      n = n + 1', 'One more.'], ['    End If', 'The If ends here.'], ['  Next i', 'Go to the next bill.'], ['  Range("D2").Value = n', 'Write the count after the loop.']),
+    learn: 'To count, add 1. To sum, add the value. Write the answer after Next, so it is written only once.' },
+  { title: 'Team totals by month', write: true, say: 'Total for one team (Report B1) in one month (Report B2). Write it in B3.', grid: { Data: SALES, Report: [['Team', 'North'], ['Month', 3], ['Total', '']] }, other: { Data: MORE, Report: [['Team', 'East'], ['Month', 4], ['Total', '']] },
+    start: 'Sub OneTotal()\n  Dim data As Worksheet, rep As Worksheet\n  Dim i As Long, total As Double\n  Set data = Worksheets("Data")\n  Set rep = Worksheets("Report")\n  \nEnd Sub',
+    code: sub('OneTotal', ['  Dim data As Worksheet, rep As Worksheet', 'Variables for the sheets.'], ['  Dim i As Long, total As Double', 'A counter and a sum.'], ['  Set data = Worksheets("Data")', '"data" means the Data sheet.'], ['  Set rep = Worksheets("Report")', '"rep" means the Report sheet.'], ['  For i = 2 To 6', 'Go through every sale.'], ['    If data.Cells(i, 2).Value = rep.Range("B1").Value And Month(data.Cells(i, 1).Value) = rep.Range("B2").Value Then', 'The right team and the right month?'], ['      total = total + data.Cells(i, 3).Value', 'Add it.'], ['    End If', 'The If ends here.'], ['  Next i', 'Go to the next sale.'], ['  rep.Range("B3").Value = total', 'Write the sum.']),
+    learn: 'The choices are in cells, so anyone can change the team or month without touching your code. Your co-workers will thank you.' },
+  { title: 'The whole job', write: true, say: 'List every team once in Report with its total in B. Put the highest total first. Report is empty below the headings.', grid: { Data: SALES, Report: [['Team', 'Sales'], ['', ''], ['', ''], ['', '']] }, other: { Data: MORE, Report: [['Team', 'Sales'], ['', ''], ['', ''], ['', '']] },
+    start: 'Sub TeamRanking()\n  Dim data As Worksheet, rep As Worksheet\n  Dim i As Long, outRow As Long, team As String\n  Set data = Worksheets("Data")\n  Set rep = Worksheets("Report")\n  outRow = 2\n  \nEnd Sub',
+    code: sub('TeamRanking', ['  Dim data As Worksheet, rep As Worksheet', 'Variables for the sheets.'], ['  Dim i As Long, outRow As Long, team As String', 'Two row counters and one team.'], ['  Set data = Worksheets("Data")', '"data" means the Data sheet.'], ['  Set rep = Worksheets("Report")', '"rep" means the Report sheet.'], ['  outRow = 2', 'The next free row in Report.'], ['  For i = 2 To 6', 'Go through every sale.'], ['    team = data.Cells(i, 2).Value', 'Remember this team.'], ['    If WorksheetFunction.CountIf(rep.Range("A:A"), team) = 0 Then', 'Is it new?'], ['      rep.Cells(outRow, 1).Value = team', 'Write the name.'], ['      rep.Cells(outRow, 2).Value = WorksheetFunction.SumIf(data.Range("B:B"), team, data.Range("C:C"))', 'Write its total.'], ['      outRow = outRow + 1', 'Move to the next free row.'], ['    End If', 'The If ends here.'], ['  Next i', 'Go to the next sale.'], ['  rep.Range("A1:B4").Sort Key1:=rep.Range("B1"), Order1:=xlDescending, Header:=xlYes', 'Highest first. The headings stay on top.']),
+    end: 'You finished all 55 lessons', learn: 'You planned a whole job by yourself: find the teams, add the money, sort the list. Your notes are always there when you forget something. Everybody looks things up!' },
 ];
 export const CHAPTERS = [
   { name: 'The basics', from: 0 },
   { name: 'The monthly report', from: 15 },
   { name: 'Skills for work', from: 25 },
   { name: 'Write it yourself', from: 32 },
+  { name: 'Your own tools', from: 35 },
+  { name: 'Errors and bugs', from: 41 },
+  { name: 'Bigger jobs', from: 44 },
+  { name: 'Write it yourself again', from: 51 },
 ];
 export const GAP = /\[\[(.*?)\]\]/g;
 export const answers = (lv) => lv.code.flatMap(([t]) => [...t.matchAll(GAP)].map((m) => m[1]));
@@ -243,6 +321,50 @@ End Sub` },
     Worksheets("Report").Cells(i, 5).Value = i * i
   Next i
   Application.ScreenUpdating = True
+End Sub` },
+  { name: 'A safe macro to start from', about: 'If anything goes wrong, it shows a clear message and switches the screen on again. Put your own work in the middle.', code: `Option Explicit
+
+Sub SafeMacro()
+  On Error GoTo Problem
+  Application.ScreenUpdating = False
+
+  ' Your work goes here
+  Worksheets("Report").Range("A1").Value = "Made on " & Format(Date, "d mmm yyyy")
+
+  Application.ScreenUpdating = True
+  MsgBox "Finished."
+  Exit Sub
+
+Problem:
+  Application.ScreenUpdating = True
+  MsgBox "The macro stopped: " & Err.Description
+End Sub` },
+  { name: 'Totals for every month of a year', about: 'Dates in column A of Data, amounts in column C. Writes January to December in Report.', code: `Option Explicit
+
+Sub YearTotals()
+  Const THE_YEAR As Long = 2026
+  Dim data As Worksheet, rep As Worksheet
+  Dim totals(1 To 12) As Double
+  Dim i As Long, m As Long, lastRow As Long
+
+  Set data = Worksheets("Data")
+  Set rep = Worksheets("Report")
+  lastRow = data.Cells(Rows.Count, 1).End(xlUp).Row
+
+  For i = 2 To lastRow
+    If Year(data.Cells(i, 1).Value) = THE_YEAR Then
+      m = Month(data.Cells(i, 1).Value)
+      totals(m) = totals(m) + data.Cells(i, 3).Value
+    End If
+  Next i
+
+  rep.Range("A1").Value = "Month"
+  rep.Range("B1").Value = THE_YEAR
+  For m = 1 To 12
+    rep.Cells(m + 1, 1).Value = MonthName(m)
+    rep.Cells(m + 1, 2).Value = totals(m)
+  Next m
+  rep.Range("B2:B13").NumberFormat = "#,##0.00"
 End Sub` },
 ];
 export const HABITS = [

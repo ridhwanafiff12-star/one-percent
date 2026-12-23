@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runAll, diff, day, format } from '../games/macro-office/vba.js';
 import { LEVELS, PLAY, TOOLS, CHAPTERS, source, answers } from '../games/macro-office/levels.js';
+import { NOTES, WORDS, ERRORS } from '../games/macro-office/notes.js';
 
-const go = (body, grid) => runAll(`Sub T()\n${body}\nEnd Sub`, grid);
+const go = (body, grid) => runAll(`Sub Test()\n${body}\nEnd Sub`, grid);
 const a1 = (body, grid) => { const r = go(body, grid); assert.equal(r.error?.message, undefined); return r.sheet.peek(1, 1).v; };
 const err = (body, grid) => go(body, grid).error;
 
@@ -48,10 +49,10 @@ test('errors name the right line and problem', () => {
   }
 });
 LEVELS.forEach((lv, i) => test(`level ${i + 1}: the answer runs on both sheets, and wrong starts do not pass`, () => {
-  const want = runAll(source(lv), lv.grid);
+  const want = runAll(source(lv), lv.grid, lv.answers);
   assert.equal(want.error, undefined);
-  if (lv.other) assert.equal(runAll(source(lv), lv.other).error, undefined);
-  const at = (g) => runAll(source(lv), g).book;
+  if (lv.other) assert.equal(runAll(source(lv), lv.other, lv.otherAnswers).error, undefined);
+  const typed = (g) => (g === lv.other ? lv.otherAnswers : lv.answers), at = (g) => runAll(source(lv), g, typed(g)).book;
   if (lv.write) {
     // The unfinished start must run without errors but not pass.
     const r = runAll(lv.start, lv.grid); assert.equal(r.error, undefined); assert.ok(diff(r.book, at(lv.grid)));
@@ -68,7 +69,7 @@ LEVELS.forEach((lv, i) => test(`level ${i + 1}: the answer runs on both sheets, 
   right.forEach((a, k) => all.forEach((c) => {
     if (c === a) return;
     const src = source(lv, right.map((x, j) => (j === k ? c : x)));
-    const passes = [lv.grid, lv.other].filter(Boolean).every((g) => { const r = runAll(src, g); return !r.error && !diff(r.book, at(g)); });
+    const passes = [lv.grid, lv.other].filter(Boolean).every((g) => { const r = runAll(src, g, typed(g)); return !r.error && !diff(r.book, at(g)); });
     assert.ok(!passes, `${c} also works for ${a}`);
   }));
 }));
@@ -118,7 +119,6 @@ test('Option Explicit, Const and Select Case', () => {
   const f = (x) => a1(`Select Case ${x}\nCase 1, 2\nr = "low"\nCase 3 To 5\nr = "mid"\nCase Is > 100\nr = "huge"\nCase Else\nr = "high"\nEnd Select\nRange("A1") = r`);
   assert.deepEqual([f(2), f(4), f(500), f(50)], ['low', 'mid', 'huge', 'high']);
   assert.match(err('Exit For').message, /inside a loop/);
-  assert.match(err('On Error Resume Next').message, /not in this game/);
 });
 test('every toolbox macro runs, and the monthly report is right twice in a row', () => {
   for (const t of TOOLS) assert.equal(runAll(t.code, PLAY.grid).error, undefined, t.name);
@@ -127,4 +127,48 @@ test('every toolbox macro runs, and the monthly report is right twice in a row',
   assert.equal(r.error, undefined);
   assert.deepEqual([1, 3, 4, 5, 6, 7, 8].map((i) => `${rep.text(i, 1)} ${rep.text(i, 2)}`.trim()), ['Month Mar 2026', 'Team Total', 'South 200.00', 'North 150.00', 'East 90.00', 'Total 440.00', '']);
 });
-test('chapters start at the right lessons', () => assert.deepEqual(CHAPTERS.map((c) => LEVELS[c.from].title), ['Say hello', 'Two sheets', 'Clean the names', 'Bonus list']));
+test('chapters start at the right lessons', () => assert.deepEqual(CHAPTERS.map((c) => LEVELS[c.from].title), ['Say hello', 'Two sheets', 'Clean the names', 'Bonus list', 'Both must be true', 'Be a detective', 'Cut the text', 'Write a function']));
+
+test('Functions and Subs with inputs, ByRef and ByVal', () => {
+  const f = (src, r = 1, c = 1) => { const x = runAll(src); assert.equal(x.error?.message, undefined); return x.sheet.peek(r, c).v; };
+  assert.equal(f('Sub M()\nRange("A1") = Tax(100) + Tax(10) * 2\nEnd Sub\nFunction Tax(p As Double) As Double\nTax = p * 1.5\nEnd Function'), 180);
+  assert.equal(f('Function Fib(n As Long) As Long\nIf n < 2 Then\nFib = n\nElse\nFib = Fib(n - 1) + Fib(n - 2)\nEnd If\nEnd Function\nSub M()\nRange("A1") = Fib(8)\nEnd Sub'), 21);
+  assert.equal(f('Sub M()\nx = 1\nGrow x, 5\nRange("A1") = x\nEnd Sub\nSub Grow(n, by)\nn = n + by\nEnd Sub'), 6);
+  assert.equal(f('Sub M()\nx = 1\nCall Grow(x)\nRange("A1") = x\nEnd Sub\nSub Grow(ByVal n)\nn = n + 5\nEnd Sub'), 1);
+  assert.match(runAll('Sub M()\nGrow\nEnd Sub\nSub Grow(n)\nEnd Sub').error.message, /needs 1 input/);
+  assert.match(runAll('Function A()\nEnd Function').error.message, /cannot start/);
+});
+test('error handling: Resume Next, labels, and errors from called Subs', () => {
+  assert.equal(a1('On Error Resume Next\nx = 5\nx = 1 / 0\nRange("A1") = x & "," & Err.Number\nOn Error GoTo 0'), '5,11');
+  assert.equal(a1('On Error GoTo Oops\nRange("B1") = 1\nx = "a" * 2\nRange("B1") = 2\nExit Sub\nOops:\nRange("A1") = Err.Number & Range("B1").Value'), 131);
+  assert.match(err('On Error GoTo Oops\nx = 1 / 0\nOops:\nx = 1 / 0').message, /zero/);
+  assert.match(err('On Error GoTo Nowhere').message, /Label not defined/);
+  assert.equal(runAll('Sub M()\nOn Error GoTo E\nBad\nExit Sub\nE:\nRange("A1") = "saved"\nEnd Sub\nSub Bad()\nx = 1 / 0\nEnd Sub').sheet.peek(1, 1).v, 'saved');
+  assert.match(err('On Error Resume Next\nDo\nLoop').message, /never ends/);
+});
+test('lists: Split, Dim with sizes, whole ranges, UBound', () => {
+  assert.equal(a1('p = Split("a-b-c", "-")\nRange("A1") = p(1) & UBound(p) & Join(p, "+")'), 'b2a+b+c');
+  assert.equal(a1('Dim n(1 To 3) As Long\nn(2) = 4.6\nRange("A1") = n(1) + n(2)'), 5);
+  assert.match(err('Dim n(1 To 3) As Long\nn(4) = 1').message, /error 9.*1 to 3/);
+  const s = go('v = Range("A1:B2").Value\nFor i = 1 To UBound(v)\nv(i, 2) = v(i, 2) * 10\nNext\nRange("A1:B2").Value = v', [['x', 1], ['y', 2]]).sheet;
+  assert.deepEqual([s.peek(1, 1).v, s.peek(1, 2).v, s.peek(2, 2).v], ['x', 10, 20]);
+});
+test('InputBox answers, unknown types, and a clear message for huge loops', () => {
+  assert.equal(runAll('Sub A()\nRange("A1") = InputBox("Month?")\nEnd Sub', [], ['3']).sheet.peek(1, 1).v, 3);
+  assert.match(err('Dim x As Text').message, /not a type/);
+  assert.match(err('For i = 2 To Cells(Rows.Count, 1).End(xlDown).Row\nNext').message, /too many times/);
+});
+
+const example = (c) => runAll(/^(Option|Sub|Function)/.test(c) ? c : `Sub Try()\n${c}\nEnd Sub`, PLAY.grid);
+test('there is one note for every lesson, and its code runs', () => {
+  assert.equal(NOTES.length, LEVELS.length);
+  NOTES.forEach(([code, use], i) => { assert.equal(example(code).error?.message, undefined, `note ${i + 1}`); assert.match(use, /[.!]$/); });
+});
+test('every example in the word guide runs', () => {
+  for (const g of WORDS) for (const [w, what, when, code] of g.words) { assert.ok(what && when, w); assert.equal(example(code).error?.message, undefined, w); }
+  assert.ok(ERRORS.every((e) => e.length === 2));
+});
+test('the year totals macro is right', () => {
+  const rep = runAll(TOOLS.find((t) => t.name.startsWith('Totals')).code, PLAY.grid).book.sheets[2];
+  assert.deepEqual([2, 3, 4, 5, 13].map((r) => `${rep.text(r, 1)} ${rep.text(r, 2)}`), ['January 0.00', 'February 120.00', 'March 440.00', 'April 60.00', 'December 0.00']);
+});

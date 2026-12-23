@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Macro Office</title>
-<meta name="claude:search" content="A game that teaches Excel VBA macros. Fill the gaps in real VBA code, run it one line at a time on simulated sheets, and watch cells and variables change. 35 lessons from Range and loops to a full monthly report, cleaning data and safe habits, plus a toolbox of macros to copy and free play. Styled like a 1990s office desktop. A VBA tutorial and simulator.">
+<meta name="claude:search" content="A game that teaches Excel VBA macros. Fill the gaps in real VBA code, run it one line at a time on simulated sheets, and watch cells and variables change. 55 lessons from Range and loops to monthly reports, functions, errors and arrays, plus cheat notes that fill up as you finish lessons, a guide to VBA words, a toolbox of macros to copy, and free play. A VBA tutorial and simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Cousine:wght@400;700&display=swap">
 <style>
@@ -21,7 +21,7 @@ svg{display:block}
 [hidden]{display:none!important}
 header{display:flex;gap:6px;align-items:center;color:#fff}
 header h1{flex:1;white-space:nowrap;font-size:clamp(21px,6.4vw,28px)}
-header button{color:var(--ink)}
+header button{color:var(--ink);padding:0 10px}
 #sound svg{width:22px;height:22px}#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
 #help{display:flex;align-items:center;gap:8px;color:var(--ink)}
 #bot{width:62px;height:62px;flex:none}
@@ -82,11 +82,19 @@ dialog p{margin:10px 0}
 #list{display:grid;gap:6px;margin-top:12px}
 #list h3{font:700 16px/1.3 Tahoma,Verdana,sans-serif;margin:10px 0 0;display:flex;justify-content:space-between}
 #list button.here{background:#fffbd1}
-#tools article{border-top:2px solid var(--dim);padding:12px 0}
-#tools h3{font:700 17px/1.3 Tahoma,Verdana,sans-serif;margin:0}
-#tools p{margin:4px 0}
-#tools pre{background:#fff;border:2px solid;border-color:var(--dim) var(--lite) var(--lite) var(--dim);padding:8px;margin:6px 0;font:14px/1.4 var(--code);overflow:auto;max-height:260px;-webkit-user-select:text;user-select:text}
-#tools .row{margin-top:6px}
+#tools article,#pages article{border-top:2px solid var(--dim);padding:12px 0}
+#tools h3,#pages h3,#wonN h3{font:700 17px/1.3 Tahoma,Verdana,sans-serif;margin:0}
+#tools p,#pages p{margin:4px 0}
+pre{background:#fff;border:2px solid;border-color:var(--dim) var(--lite) var(--lite) var(--dim);padding:8px;margin:6px 0;font:14px/1.4 var(--code);overflow:auto;-webkit-user-select:text;user-select:text}
+#tools pre{max-height:260px}#tools .row{margin-top:6px}
+#book2{width:min(720px,calc(100% - 16px));height:calc(100% - 24px);padding:0 14px 14px;overflow:auto}
+#bookTop{position:sticky;top:0;background:var(--face);padding:12px 0 10px;z-index:1;border-bottom:2px solid var(--dim)}
+#bookTop .row{margin-top:8px;gap:4px}#bookTop .row button{flex:1 1 auto;padding:0 4px;white-space:nowrap}#bookTop button[aria-pressed=true]{background:#fff;font-weight:700}
+.head{display:flex;justify-content:space-between;align-items:center}
+#bookTop label{display:block;font-size:14px;margin-top:8px}
+#find{width:100%;font:inherit;min-height:44px;padding:0 10px;background:#fff;color:var(--ink);border:2px solid;border-color:var(--dim) var(--lite) var(--lite) var(--dim);border-radius:0}
+#pages h4{font:600 22px/1.1 "Pixelify Sans",Tahoma,sans-serif;margin:18px 0 8px}
+#pages .todo{color:#4d4842}
 #tools ul{margin:6px 0;padding-left:20px}#tools li{margin:4px 0}
 #list button{display:flex;align-items:center;gap:8px;text-align:left;width:100%}
 #list span{flex:1}#list .stars{margin:0;gap:1px}#list .stars svg{width:16px;height:16px}
@@ -102,7 +110,7 @@ ol{margin:4px 0;padding-left:22px}
 <main>
   <header><h1>Macro Office</h1>
     <button id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" stroke-linejoin="round"/><path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
-    <button id="menu">Menu</button></header>
+    <button id="notes">Notes</button><button id="menu">Menu</button></header>
   <div id="help"><svg id="bot" viewBox="0 0 80 80" aria-hidden="true"></svg><p id="say" aria-live="polite"></p></div>
   <div id="desk">
     <section class="win" id="excel" aria-label="Spreadsheet"><h2 id="book"></h2><div id="bar"><b id="cell">A1</b><span id="fx"></span></div><div id="wrap"><div id="sheet"></div></div><div id="tabs" role="group" aria-label="Sheets" hidden></div></section>
@@ -111,15 +119,20 @@ ol{margin:4px 0;padding-left:22px}
   <div id="dock"><div id="chips" role="group" aria-label="Pieces of code"></div>
     <div id="run"><button id="go">Run</button><button id="step">Step</button><button id="type">Type it</button><button id="reset">Reset</button></div></div>
 </main>
-<dialog id="won" aria-labelledby="wonT"><h2 id="wonT"></h2><div class="stars" id="wonS"></div><p id="wonP"></p>
+<dialog id="won" aria-labelledby="wonT"><h2 id="wonT"></h2><div class="stars" id="wonS"></div><p id="wonP"></p><div id="wonN"></div>
   <details><summary>Try it in real Excel</summary><ol><li>Tap Copy code.</li><li>In Excel on a computer, press Alt + F11.</li><li>Choose Insert, then Module, and paste.</li><li>Press F5 to run it, or F8 to go line by line.</li></ol></details>
   <div class="row"><button id="copy">Copy code</button><button id="look">Look again</button><button id="next" class="main">Next</button></div></dialog>
 <dialog id="pick" aria-labelledby="pickT"><h2 id="pickT">Lessons</h2><div class="row"><button id="box">Toolbox</button><button id="free">Free play</button><button id="close">Close</button></div><div id="list"></div></dialog>
 <dialog id="tools" aria-labelledby="toolsT"><h2 id="toolsT">Toolbox</h2><p>Macros to copy, change and use at work. Tap Try it to run one in free play first.</p><div class="row"><button id="toolsX">Close</button></div><div id="recipes"></div></dialog>
+<dialog id="book2" aria-labelledby="book2T"><div id="bookTop"><div class="head"><h2 id="book2T">Notes</h2><button id="book2X">Close</button></div>
+  <div class="row" role="group" aria-label="Part of the notes"><button data-part="mine">My notes</button><button data-part="words">VBA words</button><button data-part="errors">Errors</button></div>
+  <label for="find">Search</label><input id="find" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="For example: last row"></div>
+  <div id="pages"></div></dialog>
 
 <script type="module">
-import { Book, parse, run, runAll, diff, css, show, addr, colName, VbaError } from './vba.js';
+import { Book, parse, run, runAll, tooLong, diff, css, show, addr, colName, VbaError } from './vba.js';
 import { LEVELS, CHAPTERS, PLAY, TOOLS, HABITS, SNIPS, GAP, answers, source } from './levels.js';
+import { NOTES, WORDS, ERRORS } from './notes.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'macro-office', FREE = 'free';
@@ -178,7 +191,7 @@ function visit([r, c, name]) {
 }
 
 /* code */
-const WORD = /("(?:[^"]|"")*"?)|('.*)|\b(Sub|End|Dim|Const|With|Select|Case|Is|Call|Option|Explicit|Worksheet|Range(?=[,\s]*(?:$|,))|Date(?=[,\s]*(?:$|,))|As|For|Each|In|To|Step|Next|If|Then|Else|ElseIf|Do|While|Until|Loop|Wend|Exit|Set|And|Or|Not|Mod|True|False|Long|Integer|Double|String|Boolean)\b/gi;
+const WORD = /("(?:[^"]|"")*"?)|('.*)|\b(Sub|End|Dim|Const|With|Select|Case|Is|Call|Option|Explicit|Worksheet|Range(?=[,\s]*(?:$|,))|Date(?=[,\s]*(?:$|,))|As|For|Each|In|To|Step|Next|Function|Call|ByVal|ByRef|On|Error|GoTo|Resume|Next|If|Then|Else|ElseIf|Do|While|Until|Loop|Wend|Exit|Set|And|Or|Not|Mod|True|False|Long|Integer|Double|String|Boolean)\b/gi;
 const paint = (t) => { let o = '', i = 0; for (const m of t.matchAll(WORD)) { o += esc(t.slice(i, m.index)) + `<span class="${m[1] ? 'st' : m[2] ? 'cm' : 'kw'}">${esc(m[0])}</span>`; i = m.index + m[0].length; } return o + esc(t.slice(i)); };
 const program = () => (typing ? $('text').value : lv.code ? source(lv, fills) : s.play);
 function drawCode() {
@@ -243,9 +256,9 @@ function start(auto) {
   const src = program();
   book = new Book(lv.grid); before = {};
   names = {}; for (const m of src.matchAll(/[A-Za-z]\w*/g)) names[m[0].toLowerCase()] ??= m[0];
-  const trial = runAll(src, lv.grid), total = trial.steps;
-  if (trial.error?.message.includes('never ends')) { drawCode(); drawDock(); crash(trial.error); return false; }
-  job = { src, log: {}, auto, wait: Math.max(30, Math.min(calm ? 250 : 650, 12000 / Math.max(total, 1))), n: 0, skip: Math.ceil(total / 250) };
+  const trial = runAll(src, lv.grid, lv.answers), total = trial.steps;
+  if (trial.error?.long) { drawCode(); drawDock(); crash(trial.error); return false; }
+  job = { src, log: { answers: [...(lv.answers || [])] }, auto, wait: Math.max(30, Math.min(calm ? 250 : 650, 12000 / Math.max(total, 1))), n: 0, skip: Math.ceil(total / 250) };
   if (!lv.ask || !solved) tries++;
   drawDock(); drawCode(); drawSheet(); drawVars(); say('Watch each line...', 'busy');
   try { job.it = run(parse(src), book, job.log); } catch (e) { crash(e); return false; }
@@ -261,7 +274,7 @@ function tickOn() {
   try {
     const r = job.it.next();
     if (r.done) { finish(); return; }
-    if (++job.n > 5000) throw new VbaError(r.value, 'This loop never ends. In real Excel you would press Esc to stop it.');
+    if (++job.n > 5000) throw tooLong(r.value, job.log);
     if (job.tab) { tab = book.sheets.findIndex((x) => x.name === job.tab); job.tab = null; }
     drawSheet(job.shown || {});
     mark(r.value, 'now'); drawVars(job.log.vars); job.shown = {};
@@ -277,7 +290,7 @@ function follow() {
 function advance() {
   tickOn();
   if (job?.at) { visit(job.at); job.at = null; }
-  if (job?.log.says.length > (job?.told || 0)) { job.told = job.log.says.length; say(`Message box: ${job.log.says.at(-1)}`, 'busy'); }
+  if (job?.log.says.length > (job?.told || 0)) { job.told = job.log.says.length; say(job.log.says.at(-1), 'busy'); }
 }
 function loop() { if (!job?.auto) return; for (let i = job.skip; i > 0 && job; i--) advance(); if (job) timer = setTimeout(loop, job.wait); }
 function go() {
@@ -293,9 +306,9 @@ function finish() {
   const { src, log, shown } = job; if (job.tab) tab = book.sheets.findIndex((x) => x.name === job.tab); stop();
   drawSheet(shown || {}); drawVars(log.vars); mark(-1, 'now'); drawDock();
   $('code').querySelectorAll('.now').forEach((e) => e.classList.remove('now'));
-  if (!lv.code) return say(log.says.length ? `Done. Message box: ${log.says.at(-1)}` : 'Done! Change something and run it again.', 'good');
+  if (!lv.code) return say(log.says.length ? `Done. ${log.says.at(-1)}` : 'Done! Change something and run it again.', 'good');
   if (lv.ask) return solved === 'again' ? say('That is how it runs.', 'good') : win(lv.guess === lv.answer ? 3 : 1);
-  const d = diff(book, runAll(source(lv), lv.grid).book);
+  const d = diff(book, runAll(source(lv), lv.grid, lv.answers).book);
   if (d) {
     tab = book.sheets.findIndex((x) => x.name === d.sheet);
     drawSheet({ [`${d.r},${d.c},${d.sheet}`]: 'miss' }); visit([d.r, d.c, d.sheet]); tone(200, 0, 0.15); tone(150, 0.15, 0.2);
@@ -303,21 +316,22 @@ function finish() {
     return say(d.what !== 'value' ? `The ${d.what} of ${a} is not right yet.` : `${a} is ${v(d.got)}, but it should be ${v(d.want)}.`, 'bad');
   }
   if (lv.other) {
-    const t = runAll(src, lv.other);
-    if (t.error || diff(t.book, runAll(source(lv), lv.other).book)) return say(`It works here, but I tried different data and it went wrong. ${t.error ? t.error.message : 'Let the code read the cells.'}`, 'bad');
+    const t = runAll(src, lv.other, lv.otherAnswers);
+    if (t.error || diff(t.book, runAll(source(lv), lv.other, lv.otherAnswers).book)) return say(`It works here, but I tried different data and it went wrong. ${t.error ? t.error.message : 'Let the code read the cells.'}`, 'bad');
   }
   if (lv.write) return win(helped ? 1 : tries <= 4 ? 3 : 2);
   win(tries === 1 ? 3 : tries <= (lv.bug ? 2 : 3) ? (lv.bug ? 3 : 2) : 1);
 }
 const starRow = (n) => [0, 1, 2].map((k) => `<svg style="color:${k < n ? '#e2a500' : '#a49e94'}" aria-hidden="true"><use href="#star"/></svg>`).join('');
 function win(n) {
-  const last = s.level === LEVELS.length - 1, right = !lv.ask || lv.guess === lv.answer;
+  const fresh = !s.best[s.level], last = s.level === LEVELS.length - 1, right = !lv.ask || lv.guess === lv.answer;
   solved = 'again'; s.best[s.level] = Math.max(s.best[s.level] || 0, n); store(); drawDock();
   [523, 659, 784].forEach((f, i) => tone(f, i * 0.08, 0.14));
   say(right ? 'It works!' : `It was ${lv.answer}.`, right ? 'good' : '');
   $('wonT').textContent = right ? (lv.end || 'It works') : `Not quite. It was ${lv.answer}`;
   $('wonS').innerHTML = starRow(n); $('wonS').setAttribute('role', 'img'); $('wonS').setAttribute('aria-label', `${n} of 3 stars`);
   $('wonP').textContent = lv.learn;
+  $('wonN').innerHTML = `<h3>${fresh ? 'New note' : 'Your note'}</h3>${codeBox(NOTES[s.level][0])}<p>Find it again any time: tap Notes at the top.</p>`; $('won').scrollTop = 0;
   $('next').textContent = last ? 'Free play' : 'Next'; $('copy').textContent = 'Copy code';
   setTimeout(() => { if (!$('won').open) $('won').showModal(); }, 700);
 }
@@ -387,6 +401,47 @@ $('close').onclick = () => $('pick').close();
 $('look').onclick = () => $('won').close();
 $('next').onclick = () => { $('won').close(); load(s.level + 1 < LEVELS.length ? s.level + 1 : FREE); };
 $('chips').addEventListener('pointerdown', (e) => { if (e.target.closest('[data-snip]')) e.preventDefault(); });
+/* notes */
+const codeBox = (c) => `<pre tabindex="0">${c.split('\n').map(paint).join('\n')}</pre>`;
+let part = 'mine';
+function drawNotes() {
+  const q = $('find').value.trim().toLowerCase(), hit = (...t) => q.split(/\s+/).every((w) => t.join(' ').toLowerCase().includes(w));
+  document.querySelectorAll('[data-part]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.part === part));
+  let h = '';
+  if (part === 'mine') {
+    const show = (i) => s.best[i] || s.allNotes, open = LEVELS.filter((_, i) => s.best[i]).length;
+    h = `<p>${open === LEVELS.length ? 'You have every note.' : `You have ${open} of ${LEVELS.length} notes. Finish a lesson to get its note.`}</p><div class="row"><button data-copynotes>Copy ${s.allNotes ? 'all' : 'my'} notes</button>${open < LEVELS.length ? `<button data-all aria-pressed="${!!s.allNotes}">${s.allNotes ? 'Show only mine' : 'Show all now'}</button>` : ''}</div>`;
+    CHAPTERS.forEach((c, n) => {
+      const to = CHAPTERS[n + 1]?.from ?? LEVELS.length;
+      let list = '', left = 0;
+      for (let i = c.from; i < to; i++) {
+        const l = LEVELS[i], [code, use] = NOTES[i];
+        if (!show(i)) { left++; continue; }
+        if (hit(l.title, code, use, l.learn)) list += `<article><h3>${i + 1}. ${esc(l.title)}</h3><p><b>Use it when</b> ${esc(use)}</p>${codeBox(code)}<p>${esc(l.learn)}</p></article>`;
+      }
+      if (list || (left && !q)) h += `<h4>${esc(c.name)}</h4>${list}${left && !q ? `<p class="todo">${left} more ${left === 1 ? 'note' : 'notes'} to earn here.</p>` : ''}`;
+    });
+    if (q && !h.includes('<article>')) h += `<p>Nothing found in ${s.allNotes ? 'the' : 'your'} notes. Try another word, or look in VBA words.</p>`;
+  } else if (part === 'words') {
+    // When searching, words with that name come first.
+    const named = ([w]) => q && w.toLowerCase().split(/[^a-z]+/).includes(q), top = WORDS.flatMap((g) => g.words.filter(named));
+    for (const g of [...(top.length ? [{ name: 'Best match', words: top }] : []), ...WORDS.map((g) => ({ ...g, words: g.words.filter((w) => !named(w)) }))]) {
+      const list = g.words.filter((w) => hit(...w)).map(([w, what, when, code]) => `<article><h3>${esc(w)}</h3><p>${esc(what)}</p><p><b>Use it when</b> ${esc(when)}</p>${codeBox(code)}</article>`).join('');
+      if (list) h += `<h4>${esc(g.name)}</h4>${list}`;
+    }
+  } else h = ERRORS.filter((e) => hit(...e)).map(([w, fix]) => `<article><h3>${esc(w)}</h3><p>${esc(fix)}</p></article>`).join('');
+  $('pages').innerHTML = h || '<p>Nothing found. Try another word.</p>';
+}
+const notesText = () => LEVELS.map((l, i) => (s.best[i] || s.allNotes ? `${i + 1}. ${l.title}\nUse it when ${NOTES[i][1]}\n\n${NOTES[i][0]}\n\n${l.learn}\n` : '')).filter(Boolean).join('\n----------\n\n');
+$('notes').onclick = () => { if (job?.auto) go(); drawNotes(); $('book2').showModal(); };
+$('book2X').onclick = () => $('book2').close();
+$('find').oninput = () => { drawNotes(); $('book2').scrollTop = 0; };
+$('book2').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.part) { part = b.dataset.part; drawNotes(); $('book2').scrollTop = 0; }
+  else if ('all' in b.dataset) { s.allNotes = !s.allNotes; store(); drawNotes(); }
+  else if ('copynotes' in b.dataset) { const t = notesText(); if (t) copyFrom(b, t); else b.textContent = 'No notes yet'; }
+};
 $('copy').onclick = () => navigator.clipboard.writeText(program()).then(() => { $('copy').textContent = 'Copied'; }, () => { $('copy').textContent = 'Could not copy'; });
 const soundLabel = () => $('sound').setAttribute('aria-pressed', s.sound);
 $('sound').onclick = () => { s.sound = !s.sound; soundLabel(); tone(440); store(); };

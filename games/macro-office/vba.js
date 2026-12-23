@@ -1,6 +1,6 @@
 // A small VBA interpreter for a pretend worksheet. It covers beginner VBA, not all of Excel.
 // run() is a generator: it yields before each statement, so the game can show code line by line.
-export class VbaError extends Error { constructor(line, msg) { super(msg); this.line = line; } }
+export class VbaError extends Error { constructor(line, msg, long = false) { super(msg); this.line = line; this.long = long; this.game = long || /this game|small sheet/.test(msg); } }
 
 export const colName = (c) => { let s = ''; for (; c > 0; c = Math.floor((c - 1) / 26)) s = String.fromCharCode(65 + ((c - 1) % 26)) + s; return s; };
 export const addr = (r, c) => colName(c) + r;
@@ -65,7 +65,7 @@ export function diff(got, want) {
 }
 
 /* reading the code */
-const OPS = /^(:=|<>|<=|>=|[-+*/\\^&=<>(),.])/;
+const OPS = /^(:=|:|<>|<=|>=|[-+*/\\^&=<>(),.])/;
 function lex(text, line) {
   const out = [];
   let s = text;
@@ -84,6 +84,7 @@ function lex(text, line) {
 }
 
 const PREC = [['or', 'xor'], ['and'], null, ['=', '<>', '<', '>', '<=', '>='], ['&'], ['+', '-'], ['mod'], ['\\'], ['*', '/']];
+const TYPES = ['integer', 'long', 'byte', 'double', 'single', 'currency', 'string', 'boolean', 'variant', 'date', 'range', 'worksheet', 'object'];
 class Line {
   constructor(tokens, n) { this.k = tokens; this.i = 0; this.n = n; }
   peek(v) { const t = this.k[this.i]; return !!t && t.t !== 'str' && t.v === v; }
@@ -91,6 +92,7 @@ class Line {
   need(v, why) { if (!this.take(v)) this.fail(why || `Expected "${v}" here.`); }
   fail(m) { throw new VbaError(this.n, m); }
   done() { return this.i >= this.k.length; }
+  type() { const raw = this.k[this.i]?.raw, t = this.name('a type, like Long'); if (!TYPES.includes(t)) { this.i--; this.fail(`"${raw}" is not a type VBA knows. Try Long, Double, String or Date.`); } return t; }
   end() { if (!this.done()) this.fail(`Did not expect "${this.k[this.i].raw ?? this.k[this.i].v}" here.`); }
   name(what) { const t = this.k[this.i++]; if (!t || t.t !== 'id') this.fail(`Expected ${what} here.`); return t.v; }
   expr(p = 0) {
@@ -140,7 +142,7 @@ export function parse(src) {
       const l = lines[p];
       if (stops.some((s) => s.every((w, j) => l.k[j]?.v === w))) return out;
       const bad = ['next', 'loop', 'wend', 'else', 'elseif', 'case'].find((w) => l.peek(w)) || (l.peek('end') && l.k[1] && `end ${l.k[1].v}`);
-      if (bad === 'end sub' && !isSub) opener.fail(`This block is never closed. Add "${closer}".`);
+      if ((bad === 'end sub' || bad === 'end function') && !isSub) opener.fail(`This block is never closed. Add "${closer}".`);
       if (bad) l.fail(!isSub ? `Found "${cap(bad)}", but "${closer}" should come first.` : `"${cap(bad)}" has no matching start.`);
       out.push(stmt(l));
     }
@@ -152,10 +154,14 @@ export function parse(src) {
     const n = l.n;
     if (l.take('dim')) {
       const vars = [];
-      do { const name = l.name('a variable name'); if (l.peek('(')) l.fail('Arrays are not in this game yet.'); vars.push([name, l.take('as') ? l.name('a type, like Long') : 'variant']); } while (l.take(','));
+      do {
+        const name = l.name('a variable name'); let dims = null;
+        if (l.take('(')) { dims = []; if (!l.take(')')) { do { const a = l.expr(); dims.push(l.take('to') ? [a, l.expr()] : [null, a]); } while (l.take(',')); l.need(')'); } }
+        vars.push([name, l.take('as') ? l.type() : 'variant', dims]);
+      } while (l.take(','));
       l.end(); return { k: 'dim', n, vars };
     }
-    if (l.take('const')) { const v = l.name('a name'), t = l.take('as') ? l.name('a type, like Long') : 'variant'; l.need('='); const a = l.expr(); l.end(); return { k: 'const', n, v, t, a }; }
+    if (l.take('const')) { const v = l.name('a name'), t = l.take('as') ? l.type() : 'variant'; l.need('='); const a = l.expr(); l.end(); return { k: 'const', n, v, t, a }; }
     if (l.take('with')) { const o = l.expr(); l.end(); p++; const body = block([['end', 'with']], l, 'End With'); return { k: 'with', n, o, body }; }
     if (l.take('select')) {
       l.need('case', 'Expected "Select Case" here.'); const e = l.expr(), cases = []; l.end(); p++;
@@ -169,7 +175,15 @@ export function parse(src) {
         cases.push({ n: z.n, tests, body: block([['case'], ['end', 'select']], l, 'End Select') });
       }
     }
-    for (const w of ['on', 'redim', 'goto', 'type', 'function']) if (l.peek(w) && l.k[1]?.t === 'id') l.fail(`"${l.k[0].raw}" is real VBA, but it is not in this game yet.`);
+    if (l.k.length === 2 && l.k[0].t === 'id' && l.k[1].t === 'op' && l.k[1].v === ':') return { k: 'label', n, v: l.k[0].v };
+    if (l.peek('on') && l.k[1]?.v === 'error') {
+      l.i = 2;
+      if (l.take('resume')) { l.need('next', 'Expected: On Error Resume Next'); l.end(); return { k: 'onerr', n, mode: true }; }
+      l.need('goto', 'Expected: On Error GoTo, or On Error Resume Next'); const t = l.k[l.i++]; l.end();
+      if (!t || (t.t === 'num' ? t.v !== 0 : t.t !== 'id')) l.fail('After GoTo, write 0 or the name of a label.');
+      return { k: 'onerr', n, mode: t.t === 'num' ? null : t.v };
+    }
+    for (const w of ['redim', 'goto', 'type', 'resume']) if (l.peek(w) && l.k[1]?.t === 'id') l.fail(`"${l.k[0].raw}" is real VBA, but it is not in this game yet.`);
     if (l.take('for')) {
       if (l.take('each')) {
         const v = l.name('a variable name'); l.need('in'); const o = l.expr(); l.end(); p++;
@@ -206,8 +220,8 @@ export function parse(src) {
         if (z.k[0].v === 'elseif') { arm = { n: z.n, c: z.expr() }; z.need('then', 'An ElseIf line must end with "Then".'); z.end(); } else { z.end(); arm = null; }
       }
     }
-    if (l.take('exit')) { const what = l.name('For, Do or Sub'); l.end(); return { k: 'exit', n, what }; }
-    if (l.take('sub')) l.fail('A Sub cannot start inside another Sub. Add "End Sub" first.');
+    if (l.take('exit')) { const what = l.name('For, Do or Sub'); l.end(); return { k: 'exit', n, what: what === 'function' ? 'sub' : what }; }
+    if (l.take('sub') || l.take('function')) l.fail('A new Sub or Function cannot start here. Close the first one with "End Sub" or "End Function".');
     const set = l.take('set'); l.take('let'); l.take('call');
     const to = l.post();
     if (l.take('=')) { const v = l.expr(); l.end(); return { k: 'set', n, to, v, obj: set }; }
@@ -221,15 +235,26 @@ export function parse(src) {
     const head = lines[p];
     if (head.take('option')) { if (head.take('explicit')) explicit = true; continue; }
     head.take('public') || head.take('private');
-    if (head.peek('function')) head.fail('Functions of your own are not in this game yet. Use a Sub.');
-    if (!head.take('sub')) head.fail(main ? 'This line is outside your Sub. Move it above "End Sub".' : 'A macro starts with Sub and a name, like: Sub MyMacro()');
-    const name = head.name('a macro name');
-    if (subs.has(name)) head.fail('Two Subs have the same name.');
-    if (head.take('(') && !head.take(')')) head.fail('Subs with inputs are not in this game yet.');
+    const fn = head.take('function'), word = fn ? 'function' : 'sub', close = fn ? 'End Function' : 'End Sub';
+    if (!fn && !head.take('sub')) head.fail(subs.size ? 'This line is outside your Sub. Move it above "End Sub".' : 'A macro starts with Sub and a name, like: Sub MyMacro()');
+    const name = head.name('a macro name'), params = [];
+    if (subs.has(name)) head.fail('Two macros have the same name.');
+    if (head.take('(') && !head.take(')')) {
+      do {
+        if (head.peek('optional')) head.fail('Optional inputs are not in this game yet.');
+        const byVal = head.take('byval'); if (!byVal) head.take('byref');
+        const v = head.name('a name for the input'); params.push({ v, byVal, t: head.take('as') ? head.type() : 'variant' });
+      } while (head.take(','));
+      head.need(')', 'A closing bracket ")" is missing.');
+    }
+    const ret = fn && head.take('as') ? head.type() : 'variant';
     head.end(); p++;
-    const sub = { start: head.n, body: block([['end', 'sub']], head, 'End Sub', true), end: lines[p].n };
-    subs.set(name, sub); main ??= sub;
+    const x = { name, raw: head.k.find((t) => t.v === name).raw, fn, params, ret, start: head.n, body: block([['end', word]], head, close, true), end: lines[p].n };
+    const jumps = (list) => list.forEach((y) => { if (y.k === 'onerr' && typeof y.mode === 'string' && !x.body.some((z) => z.k === 'label' && z.v === y.mode)) throw new VbaError(y.n, `Label not defined: "${y.mode}". Add a line like ${y.mode}: near the end.`); for (const k of ['body', 'other']) if (y[k]) jumps(y[k]); (y.arms || y.cases || []).forEach((a) => jumps(a.body)); });
+    jumps(x.body);
+    subs.set(name, x); if (!fn && !params.length) main ??= x;
   }
+  if (!main && subs.size) throw new VbaError([...subs.values()][0].start, 'This cannot start by itself. Add a Sub without inputs that uses it.');
   if (!main) throw new VbaError(0, 'There is no code yet.');
   if (explicit) for (const sub of subs.values()) checkNames(sub, subs);
   return { ...main, subs };
@@ -238,6 +263,7 @@ export function parse(src) {
 function checkNames(sub, subs) {
   const seen = new Set();
   const walk = (x, n, f) => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach((y) => walk(y, n, f)); n = x.n ?? n; f(x, n); for (const k in x) if (typeof x[k] === 'object') walk(x[k], n, f); };
+  if (sub.fn) seen.add(sub.name); sub.params.forEach((q) => seen.add(q.v));
   walk(sub.body, 0, (x) => { if (x.k === 'dim') x.vars.forEach(([v]) => seen.add(v)); if (x.k === 'const') seen.add(x.v); });
   const need = (v, raw, n) => { if (!seen.has(v)) throw new VbaError(n, `Variable not defined: "${raw}". Check the spelling, or add a Dim line.`); };
   walk(sub.body, 0, (x, n) => {
@@ -249,16 +275,16 @@ function checkNames(sub, subs) {
 /* running the code */
 const CONST = { true: true, false: false, vbred: 255, vbgreen: 65280, vbblue: 16711680, vbyellow: 65535, vbwhite: 16777215, vbblack: 0, vbcyan: 16776960, vbmagenta: 16711935, xlup: -4162, xldown: -4121, xltoleft: -4159, xltoright: -4161, xlnone: -4142, vbnewline: '\n', vbcrlf: '\n', vblf: '\n', vbtab: '\t', empty: null, vbnullstring: '',
   xldescending: 2, xlascending: 1, xlyes: 1, xlno: 2, vbyesno: 4, vbyes: 6, vbno: 7, vbok: 1, vbokonly: 0, vbinformation: 64, vbexclamation: 48, vbquestion: 32, vbcritical: 16, vbuppercase: 1, vblowercase: 2, vbpropercase: 3 };
-const KNOWN = new Set(['activesheet', 'worksheets', 'sheets', 'thisworkbook', 'activeworkbook', 'worksheetfunction', 'application', 'debug', 'range', 'cells', 'rows', 'columns', 'date', 'now', 'selection', 'activecell', 'msgbox']);
+const KNOWN = new Set(['activesheet', 'worksheets', 'sheets', 'thisworkbook', 'activeworkbook', 'worksheetfunction', 'application', 'debug', 'range', 'cells', 'rows', 'columns', 'date', 'now', 'selection', 'activecell', 'msgbox', 'err']);
 export const css = (n) => (n == null ? null : `rgb(${n & 255},${(n >> 8) & 255},${(n >> 16) & 255})`);
 const half = (x) => { const f = Math.floor(x), d = x - f; return d === 0.5 ? (f % 2 ? f + 1 : f) : Math.round(x); };
 const RANGE = Symbol('range');
 
 export function* run(prog, book, log = {}) {
   if (book instanceof Sheet) { const b = new Book(); b.sheets = [book]; b.active = book; book = b; }
-  let vars = new Map(), types = new Map(), fixed = new Set(), depth = 0;
+  let vars = new Map(), types = new Map(), fixed = new Set(), given = new Map(), onErr = null, trouble = { n: 0, text: '' }, depth = 0;
   const withs = [];
-  log.vars = vars; log.reads = []; log.writes = []; log.says = [];
+  log.vars = vars; log.reads = []; log.writes = []; log.says = []; log.loops = [];
   let line = prog.start, picked = null;
   const fail = (m) => { throw new VbaError(line, m); };
   const mismatch = (v) => fail(`Type mismatch (error 13). ${typeof v === 'string' ? `"${v}" is text, but a number is needed here.` : 'These two kinds of value do not go together.'}`);
@@ -273,6 +299,16 @@ export function* run(prog, book, log = {}) {
   const trim = (o) => { let r = 40, c = 12; for (const k of o.sh.cells.keys()) { const [a, b] = k.split(',').map(Number); r = Math.max(r, a); c = Math.max(c, b); } return { ...o, [RANGE]: 1, r2: Math.min(o.r2, r), c2: Math.min(o.c2, c) }; };
   const each = function* (o) { if (!o?.[RANGE]) fail('This needs a range, like Range("A1:A5").'); if ((o.r2 - o.r1 + 1) * (o.c2 - o.c1 + 1) > 5000) fail('That range is too big for this small sheet.'); for (let r = o.r1; r <= o.r2; r++) for (let c = o.c1; c <= o.c2; c++) yield [r, c]; };
   const area = (o) => { if (!o?.[RANGE]) fail('This needs a range, like Range("A1:A5").'); return [...each(trim(o))]; };
+  const makeArr = (dims, t) => { const size = dims.reduce((n, [a, b]) => n * (b - a + 1), 1); if (size > 20000 || dims.some(([a, b]) => b < a - 1)) fail('That list is too big, or its numbers are the wrong way round.'); return { kind: 'arr', dims, t, d: Array.from({ length: size }, () => empty(t)) }; };
+  const spot = (a, idx) => {
+    if (!a.dims.length) fail('This list is still empty (error 9). Fill it first.');
+    if (idx.length !== a.dims.length) fail(`This list needs ${a.dims.length} ${a.dims.length === 1 ? 'number' : 'numbers'} in its brackets.`);
+    return idx.map((x) => half(num(x))).reduce((n, i, k) => { const [lo, hi] = a.dims[k]; if (i < lo || i > hi) fail(`Subscript out of range (error 9). This list goes from ${lo} to ${hi}, but you asked for ${i}.`); return n * (hi - lo + 1) + i - lo; }, 0);
+  };
+  const list = (items, lo = 0) => ({ kind: 'arr', dims: [[lo, lo + items.length - 1]], t: 'variant', d: items });
+  const fromCells = (o) => { const t = [...each(o)]; t.forEach(([r, c]) => saw(o.sh, r, c)); return { kind: 'arr', dims: [[1, o.r2 - o.r1 + 1], [1, o.c2 - o.c1 + 1]], t: 'variant', d: t.map(([r, c]) => cell(o.sh, r, c)) }; };
+  const isMany = (v) => v?.[RANGE] && (v.r1 !== v.r2 || v.c1 !== v.c2);
+  const needArr = (a, name) => (a?.kind === 'arr' ? a : fail(`${name} needs a list (an array).`));
   const nums = (args) => args.flatMap((a) => (a?.[RANGE] ? area(a).filter(([r, c]) => typeof a.sh.peek(r, c).v === 'number').map(([r, c]) => { saw(a.sh, r, c); return a.sh.peek(r, c).v; }) : [num(a)]));
   const col = (t) => [...t.toUpperCase()].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
   const ref = (sh, s) => {
@@ -339,7 +375,10 @@ export function* run(prog, book, log = {}) {
     dateserial: (a) => day(num(a[0]), num(a[1]), num(a[2])), cdate: (a) => new VDate(num(a[0])),
     format: (a) => { let v = val(a[0]); if (a[1] === undefined) return str(v); if (typeof v === 'string' && v.trim() !== '' && isFinite(v)) v = +v; const f = str(a[1]); return format(v instanceof VDate && !isDateFmt(f) ? v.n : v, f); },
     iif: (a) => (bool(a[0]) ? val(a[1]) : val(a[2])),
-    msgbox: (a) => { const ask = a[1] !== undefined && (num(a[1]) & 7) === 4; log.says.push(str(a[0]) + (ask ? ' (this game answers Yes)' : '')); return ask ? 6 : 1; },
+    split: (a) => { const t = str(a[0]); return list(t === '' ? [] : t.split(a[1] === undefined ? ' ' : str(a[1]))); }, join: (a) => needArr(a[0], 'Join').d.map(str).join(a[1] === undefined ? ' ' : str(a[1])), array: (a) => list(a.map(val)),
+    ubound: (a) => needArr(a[0], 'UBound').dims[a[1] === undefined ? 0 : num(a[1]) - 1]?.[1] ?? fail('Subscript out of range (error 9).'), lbound: (a) => needArr(a[0], 'LBound').dims[a[1] === undefined ? 0 : num(a[1]) - 1]?.[0] ?? fail('Subscript out of range (error 9).'),
+    inputbox: (a) => { const t = log.answers?.length ? log.answers.shift() : a[2] === undefined ? '' : str(a[2]); log.says.push(`Input box: ${str(a[0])} (the game types ${t === '' ? 'nothing' : `"${t}"`})`); return t; },
+    msgbox: (a) => { const ask = a[1] !== undefined && (num(a[1]) & 7) === 4; log.says.push('Message box: ' + str(a[0]) + (ask ? ' (this game answers Yes)' : '')); return ask ? 6 : 1; },
   };
   const NEED = { left: 2, right: 2, mid: 2, instr: 2, replace: 3, rgb: 3, strconv: 2, dateserial: 3, iif: 3 };
   const sheetBy = (v) => { v = val(v); const sh = typeof v === 'number' ? book.sheets[half(v) - 1] : book.sheets.find((x) => x.name.toLowerCase() === str(v).toLowerCase()); return { kind: 'sheet', sh: sh ?? fail(`Subscript out of range (error 9). There is no sheet called "${str(v)}".`) }; };
@@ -356,7 +395,8 @@ export function* run(prog, book, log = {}) {
     return undefined;
   };
   const ident = (e) => {
-    if (vars.has(e.v)) { if (e.args) fail(`"${e.raw}" is a variable, so it can't be followed by brackets.`); return vars.get(e.v); }
+    if (prog.subs.get(e.v)?.fn && (e.args || !vars.has(e.v))) return given.get(e);
+    if (vars.has(e.v)) { const x = vars.get(e.v); if (e.args && x?.kind === 'arr') return x.d[spot(x, e.args.map(ev))]; if (e.args) fail(`"${e.raw}" is a variable, so it can't be followed by brackets.`); return x; }
     if (e.v in CONST && !e.args) return CONST[e.v];
     const args = e.args?.map(ev);
     if (e.v === 'activesheet') return { kind: 'sheet', sh: book.active };
@@ -364,11 +404,13 @@ export function* run(prog, book, log = {}) {
     if (e.v === 'thisworkbook' || e.v === 'activeworkbook') return { kind: 'book' };
     if (e.v === 'worksheetfunction' || e.v === 'application') return { kind: 'wf' };
     if (e.v === 'debug') return { kind: 'debug' };
+    if (e.v === 'err') return { kind: 'err' };
     if (e.v === 'selection' || e.v === 'activecell') return picked && picked.sh === book.active ? picked : rng(book.active, 1, 1);
     if ((e.v === 'date' || e.v === 'now') && !args?.length) { const d = new Date(); return day(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
     const part = sheetPart(book.active, e.v, args); if (part !== undefined) return part;
     if (FN[e.v]) { if (!args || args.length < (NEED[e.v] || 1)) fail(`${e.raw} needs ${NEED[e.v] ? 'more values' : 'a value'} in its brackets.`); return FN[e.v](args); }
     if (args) fail(WF[e.v] ? `${e.raw} is an Excel function. Write WorksheetFunction.${e.raw} instead.` : `Sub or Function not defined: "${e.raw}". Check the spelling.`);
+    if (prog.subs.has(e.v)) fail(`${e.raw} is a Sub, so it gives nothing back. Use a Function for that.`);
     return null; // Without Option Explicit, VBA treats an unknown name as an empty variable.
   };
   const paint = (o, list) => { for (const [r, c] of list) log.writes.push([r, c, o.sh.name]); };
@@ -392,12 +434,13 @@ export function* run(prog, book, log = {}) {
     if (o.kind === 'sheet') { if (v === 'name') return o.sh.name; if (v === 'activate' || v === 'select') { book.active = o.sh; return null; } const x = sheetPart(o.sh, v, args); return x === undefined ? no() : x; }
     if (o.kind === 'rows') return v === 'count' ? o.n : no();
     if (o.kind === 'wf') return v === 'worksheetfunction' ? o : WF[v] && args?.length ? WF[v](args) : no();
-    if (o.kind === 'debug') { if (v !== 'print') no(); log.says.push((args || []).map(str).join(' ')); return null; }
+    if (o.kind === 'debug') { if (v !== 'print') no(); log.says.push('Immediate window: ' + (args || []).map(str).join(' ')); return null; }
+    if (o.kind === 'err') { if (v === 'number') return trouble.n; if (v === 'description') return trouble.text; if (v === 'clear') { trouble = { n: 0, text: '' }; return null; } return no(); }
     if (o.kind === 'look') { const c = o.of.sh.peek(o.of.r1, o.of.c1); if (o.part === 'interior' && v === 'color') return c.fill ?? 16777215; if (o.part === 'font' && v === 'bold') return c.bold; if (o.part === 'font' && v === 'color') return c.color ?? 0; return no(); }
     if (!o[RANGE]) return no();
     const { sh } = o, move = (r, c) => rng(sh, o.r1 + r, o.c1 + c, o.r2 + r, o.c2 + c);
     switch (v) {
-      case 'value': case 'value2': return val(o);
+      case 'value': case 'value2': return isMany(o) ? fromCells(o) : val(o);
       case 'text': saw(sh, o.r1, o.c1); return sh.text(o.r1, o.c1);
       case 'row': return o.r1;
       case 'column': return o.c1;
@@ -467,16 +510,19 @@ export function* run(prog, book, log = {}) {
     if (t === 'string') return str(v);
     if (t === 'boolean') return bool(v);
     if (OBJ.includes(t)) return v;
-    return val(v);
+    if (t === 'array') return { ...needArr(v, 'This variable'), d: [...v.d] };
+    if (v?.kind === 'arr') return { ...v, d: [...v.d] };
+    return isMany(v) ? fromCells(v) : val(v);
   };
   const empty = (t) => (t === 'string' ? '' : t === 'boolean' ? false : t === 'date' ? new VDate(0) : t === 'variant' || OBJ.includes(t) ? null : 0);
   const store = (name, v) => { if (fixed.has(name)) fail(`"${name}" is a Const, so it can't change.`); vars.set(name, cast(v, types.get(name))); };
   const assign = (s) => {
     const e = s.to, v = ev(s.v);
+    if (e.k === 'id' && e.args && vars.get(e.v)?.kind === 'arr') { const a = vars.get(e.v); a.d[spot(a, e.args.map(ev))] = cast(v, a.t); return; }
     if (e.k === 'id' && !e.args && !(e.v in CONST) && !['range', 'cells', 'selection', 'activecell'].includes(e.v)) {
       if (s.obj) { if (!v || typeof v !== 'object' || v instanceof VDate) fail('Set is only for objects, like a Range or a Worksheet. Remove the word Set.'); vars.set(e.v, v); return; }
       const held = vars.get(e.v);
-      if (held?.[RANGE]) { write(held, val(v)); return; }
+      if (held?.[RANGE]) { write(held, v); return; }
       if (OBJ.includes(types.get(e.v))) fail('Object variable not set (error 91). Start this line with Set.');
       store(e.v, v); return;
     }
@@ -490,7 +536,7 @@ export function* run(prog, book, log = {}) {
       }
       if (o?.kind === 'wf' && ['screenupdating', 'displayalerts', 'calculation', 'enableevents', 'statusbar'].includes(e.v)) return;
       if (o?.[RANGE]) {
-        if (e.v === 'value' || e.v === 'value2') { write(o, val(v)); return; }
+        if (e.v === 'value' || e.v === 'value2') { write(o, v); return; }
         if (e.v === 'numberformat') { const f = str(v), list = area(o); for (const [r, c] of list) o.sh.at(r, c).fmt = /^general$/i.test(f) ? null : f; paint(o, list); return; }
         if (['columnwidth', 'rowheight', 'horizontalalignment', 'wraptext'].includes(e.v)) return;
         if (e.v === 'formula') fail('Formulas are not in this game yet. Work the answer out in VBA instead.');
@@ -499,76 +545,128 @@ export function* run(prog, book, log = {}) {
     }
     const o = ev(e);
     if (!o?.[RANGE]) fail('The left side of = must be a variable or a cell.');
-    write(o, val(v));
+    write(o, v);
   };
   const write = (o, v) => {
+    if (isMany(v)) v = fromCells(v);
+    if (v?.kind === 'arr') {
+      const two = v.dims.length === 2, [a, b] = two ? v.dims : [[1, 1], v.dims[0]], w = b[1] - b[0] + 1;
+      for (const [r, c] of each(o)) { const y = two ? r - o.r1 : 0, x = c - o.c1; if (y <= a[1] - a[0] && x < w) write(rng(o.sh, r, c), v.d[y * w + x]); }
+      return;
+    }
+    v = val(v);
     // Typing 5 or "5" into a real cell gives the number 5.
     const x = v instanceof VDate ? v.n : typeof v === 'string' && v.trim() !== '' && isFinite(v) ? +v : v === '' ? null : v;
     for (const [r, c] of each(o)) { const t = o.sh.at(r, c); t.v = x; if (v instanceof VDate && !isDateFmt(t.fmt)) t.fmt = 'dd/mm/yyyy'; log.writes.push([r, c, o.sh.name]); }
   };
   const at = (n) => { line = n; log.reads = []; log.writes = []; return n; };
-  function* body(list) {
-    for (const s of list) { const out = yield* exec(s); if (out) return out; }
-    return null;
+  const note = (e) => { trouble = { n: +(e.message.match(/error (\d+)/)?.[1] ?? 1004), text: e.message }; };
+  const caught = (e) => e instanceof VbaError && !e.game;
+  // VBA works out every part of a line, so your own functions can run (and be shown) first.
+  function* prep(e) {
+    if (!e || typeof e !== 'object') return;
+    if (Array.isArray(e)) { for (const x of e) yield* prep(x); return; }
+    for (const k of ['o', 'a', 'b', 'args']) if (e[k]) yield* prep(e[k]);
+    if (e.k === 'id' && prog.subs.get(e.v)?.fn && (e.args || !vars.has(e.v))) { const n = line, v = yield* proc(prog.subs.get(e.v), e.args || []); yield at(n); given.set(e, v); }
   }
-  function* sub(x) {
-    if (++depth > 20) fail('These Subs keep calling each other (error 28).');
-    const kept = [vars, types, fixed]; vars = new Map(); types = new Map(); fixed = new Set(); log.vars = vars;
-    yield at(x.start);
-    const out = yield* body(x.body);
-    if (out && out !== 'sub') fail(`Exit ${out === 'for' ? 'For' : 'Do'} only works inside a loop.`);
-    yield at(x.end);
-    depth--; if (depth) { [vars, types, fixed] = kept; log.vars = vars; }
-  }
-  function* exec(s) {
-    yield at(s.n);
-    if (s.k === 'dim') { for (const [n, t] of s.vars) if (!types.has(n)) { types.set(n, t); vars.set(n, empty(t)); } }
-    else if (s.k === 'const') { types.set(s.v, s.t); vars.set(s.v, cast(ev(s.a), s.t)); fixed.add(s.v); }
-    else if (s.k === 'set') assign(s);
-    else if (s.k === 'call') {
-      if (s.e.k === 'id' && prog.subs.has(s.e.v)) { if (s.e.args?.length) fail('Subs with inputs are not in this game yet.'); yield* sub(prog.subs.get(s.e.v)); return null; }
-      if (s.e.k === 'id' && !s.e.args && !vars.has(s.e.v) && !(s.e.v in FN)) fail(`Sub or Function not defined: "${s.e.raw}". Check the spelling.`);
-      ev(s.e);
-    } else if (s.k === 'exit') return s.what;
-    else if (s.k === 'with') {
-      const o = ev(s.o); if (!o || typeof o !== 'object' || o instanceof VDate) fail('With needs an object, like a sheet or a range.');
-      withs.push(o); const out = yield* body(s.body); withs.pop(); return out;
-    } else if (s.k === 'select') {
-      const v = val(ev(s.e));
-      for (const c of s.cases) {
-        yield at(c.n);
-        if (!c.tests || c.tests.some((t) => { const a = val(ev(t.a)); return t.b ? compare('>=', v, a) && compare('<=', v, val(ev(t.b))) : compare(t.op, v, a); })) return yield* body(c.body);
-      }
-    } else if (s.k === 'if') {
-      for (const a of s.arms) { if (a.n !== line) yield at(a.n); if (bool(ev(a.c))) return yield* body(a.body); }
-      if (s.other) return yield* body(s.other);
-    } else if (s.k === 'for') {
-      store(s.v, ev(s.a));
-      const to = num(ev(s.b)), by = s.by ? num(ev(s.by)) : 1;
-      while (by >= 0 ? num(vars.get(s.v)) <= to : num(vars.get(s.v)) >= to) {
-        const out = yield* body(s.body); if (out === 'for') break; if (out) return out;
-        yield at(s.end); store(s.v, num(vars.get(s.v)) + by);
-      }
-    } else if (s.k === 'each') {
-      const o = ev(s.o);
-      for (const [r, c] of each(o)) { vars.set(s.v, rng(o.sh, r, c)); saw(o.sh, r, c); const out = yield* body(s.body); if (out === 'for') break; if (out) return out; yield at(s.end); }
-    } else if (s.k === 'do') {
-      while (!s.pre || bool(ev(s.pre))) {
-        const out = yield* body(s.body); if (out === 'do') break; if (out) return out;
-        yield at(s.end); if (s.post && !bool(ev(s.post))) break; if (s.pre) at(s.n);
-      }
+  const work = function* (e) { yield* prep(e); return ev(e); };
+  function* body(list, from = 0) {
+    for (let i = from; i < list.length; i++) {
+      const deep = withs.length, loops = log.loops.length;
+      let out = null;
+      try { out = yield* exec(list[i]); } catch (e) { if (!caught(e) || onErr !== true) throw e; note(e); withs.length = deep; log.loops.length = loops; }
+      if (out) return out;
     }
     return null;
   }
-  yield* sub(prog);
+  function* proc(x, nodes) {
+    if (nodes.length !== x.params.length) fail(`${x.raw} needs ${x.params.length} ${x.params.length === 1 ? 'input' : 'inputs'}, but it got ${nodes.length}.`);
+    const values = nodes.map(ev), mine = vars, kept = [vars, types, fixed, given, onErr], deep = withs.length, loops = log.loops.length;
+    if (++depth > 20) fail('These macros keep calling each other (error 28).');
+    vars = new Map(); types = new Map(); fixed = new Set(); given = new Map(); onErr = null; log.vars = vars;
+    let result = null; const back = [];
+    try {
+      if (x.fn) { types.set(x.name, x.ret); vars.set(x.name, empty(x.ret)); }
+      x.params.forEach((q, i) => { types.set(q.v, q.t); vars.set(q.v, cast(values[i], q.t)); });
+      yield at(x.start);
+      for (let from = 0; ;) {
+        try {
+          const out = yield* body(x.body, from);
+          if (out && out !== 'sub') fail(`Exit ${out === 'for' ? 'For' : 'Do'} only works inside a loop.`);
+          break;
+        } catch (e) {
+          if (!caught(e) || typeof onErr !== 'string') throw e;
+          note(e); withs.length = deep; log.loops.length = loops; from = x.body.findIndex((y) => y.k === 'label' && y.v === onErr); onErr = null;
+        }
+      }
+      yield at(x.end);
+      if (x.fn) result = vars.get(x.name);
+      // Without ByVal, a Sub can change the caller's own variable.
+      x.params.forEach((q, i) => { const a = nodes[i]; if (!q.byVal && a.k === 'id' && !a.args && mine.has(a.v)) back.push([a.v, vars.get(q.v)]); });
+    } finally {
+      depth--; if (depth) { [vars, types, fixed, given, onErr] = kept; log.vars = vars; }
+    }
+    if (depth) for (const [k, v] of back) if (!fixed.has(k)) vars.set(k, cast(v, types.get(k)));
+    return result;
+  }
+  function* exec(s) {
+    yield at(s.n);
+    if (s.k === 'label') return null;
+    if (s.k === 'onerr') { onErr = s.mode; trouble = { n: 0, text: '' }; return null; }
+    if (s.k === 'dim') { for (const [n, t, dims] of s.vars) if (!types.has(n)) { if (dims) { types.set(n, 'array'); vars.set(n, dims.length ? makeArr(dims.map(([a, b]) => [a ? num(ev(a)) : 0, num(ev(b))]), t) : { kind: 'arr', dims: [], t, d: [] }); } else { types.set(n, t); vars.set(n, empty(t)); } } }
+    else if (s.k === 'const') { types.set(s.v, s.t); vars.set(s.v, cast(yield* work(s.a), s.t)); fixed.add(s.v); }
+    else if (s.k === 'set') { yield* prep(s.v); yield* prep(s.to); assign(s); }
+    else if (s.k === 'call') {
+      if (s.e.k === 'id' && prog.subs.has(s.e.v)) { yield* prep(s.e.args); yield* proc(prog.subs.get(s.e.v), s.e.args || []); return null; }
+      if (s.e.k === 'id' && !s.e.args && !vars.has(s.e.v) && !(s.e.v in FN)) fail(`Sub or Function not defined: "${s.e.raw}". Check the spelling.`);
+      yield* work(s.e);
+    } else if (s.k === 'exit') return s.what;
+    else if (s.k === 'with') {
+      const o = yield* work(s.o); if (!o || typeof o !== 'object' || o instanceof VDate) fail('With needs an object, like a sheet or a range.');
+      withs.push(o); const out = yield* body(s.body); withs.pop(); return out;
+    } else if (s.k === 'select') {
+      const v = val(yield* work(s.e));
+      for (const c of s.cases) {
+        yield at(c.n); yield* prep((c.tests || []).flatMap((t) => [t.a, t.b]));
+        if (!c.tests || c.tests.some((t) => { const a = val(ev(t.a)); return t.b ? compare('>=', v, a) && compare('<=', v, val(ev(t.b))) : compare(t.op, v, a); })) return yield* body(c.body);
+      }
+    } else if (s.k === 'if') {
+      for (const a of s.arms) { if (a.n !== line) yield at(a.n); let yes; try { yes = bool(yield* work(a.c)); } catch (e) { if (!caught(e) || onErr !== true) throw e; note(e); yes = true; /* Resume Next really does go into the If */ } if (yes) return yield* body(a.body); }
+      if (s.other) return yield* body(s.other);
+    } else if (s.k === 'for') {
+      store(s.v, yield* work(s.a));
+      const to = num(yield* work(s.b)), by = s.by ? num(yield* work(s.by)) : 1;
+      log.loops.push('for');
+      while (by >= 0 ? num(vars.get(s.v)) <= to : num(vars.get(s.v)) >= to) {
+        const out = yield* body(s.body); if (out === 'for') break; if (out) { log.loops.pop(); return out; }
+        yield at(s.end); store(s.v, num(vars.get(s.v)) + by);
+      }
+      log.loops.pop();
+    } else if (s.k === 'each') {
+      const o = yield* work(s.o);
+      if (o?.kind === 'arr') { for (const v of o.d) { vars.set(s.v, v); const out = yield* body(s.body); if (out === 'for') break; if (out) return out; yield at(s.end); } return null; }
+      for (const [r, c] of each(o)) { vars.set(s.v, rng(o.sh, r, c)); saw(o.sh, r, c); const out = yield* body(s.body); if (out === 'for') break; if (out) return out; yield at(s.end); }
+    } else if (s.k === 'do') {
+      log.loops.push('do');
+      while (!s.pre || bool(yield* work(s.pre))) {
+        const out = yield* body(s.body); if (out === 'do') break; if (out) { log.loops.pop(); return out; }
+        yield at(s.end); if (s.post && !bool(yield* work(s.post))) break; if (s.pre) at(s.n);
+      }
+      log.loops.pop();
+    }
+    return null;
+  }
+  yield* proc(prog, []);
 }
+// Said when a macro runs for far too long.
+export const tooLong = (line, log) => new VbaError(line, log.loops?.at(-1) === 'for' ? 'This loop is running far too many times. Check the number after "To", or how you find lastRow.' : 'This loop never ends. In real Excel you would press Esc to stop it.', true);
 
 // Runs to the end at once. Returns the workbook, or the error that stopped it.
-export function runAll(src, grid, limit = 5000) {
-  const book = new Book(grid), log = {}, sheet = book.sheets[0];
+export function runAll(src, grid, answers = [], limit = 5000) {
+  const book = new Book(grid), log = { answers: [...answers] }, sheet = book.sheets[0];
   let steps = 0;
   try {
-    for (const line of run(parse(src), book, log)) if (++steps > limit) throw new VbaError(line, 'This loop never ends. In real Excel you would press Esc to stop it.');
+    for (const line of run(parse(src), book, log)) if (++steps > limit) throw tooLong(line, log);
     return { book, sheet, log, steps };
   } catch (error) { if (!(error instanceof VbaError)) throw error; return { book, sheet, log, steps, error }; }
 }
@@ -577,6 +675,6 @@ export function show(v) {
   if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
   if (typeof v === 'number') return String(+v.toPrecision(10));
   if (v instanceof VDate) return format(v);
-  if (typeof v === 'object') return v[RANGE] ? `${v.sh.name}!${v.r2 === ROWS ? `${colName(v.c1)}:${colName(v.c2)}` : addr(v.r1, v.c1) + (v.r1 === v.r2 && v.c1 === v.c2 ? '' : `:${addr(v.r2, v.c2)}`)}` : v.kind === 'sheet' ? `sheet ${v.sh.name}` : 'object';
+  if (typeof v === 'object') return v[RANGE] ? `${v.sh.name}!${v.r2 === ROWS ? `${colName(v.c1)}:${colName(v.c2)}` : addr(v.r1, v.c1) + (v.r1 === v.r2 && v.c1 === v.c2 ? '' : `:${addr(v.r2, v.c2)}`)}` : v.kind === 'sheet' ? `sheet ${v.sh.name}` : v.kind === 'arr' ? (v.dims.length > 1 ? `list of ${v.dims.map(([a, b]) => b - a + 1).join(' x ')}` : `{${v.d.slice(0, 4).map(show).join(', ')}${v.d.length > 4 ? ', ...' : ''}}`) : 'object';
   return v;
 }
