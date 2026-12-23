@@ -80,7 +80,7 @@ def bedscene(D,mood,a,b,night=0,PH2=34,**k):
     def u(t): L.data.energy=7*(1+.35*math.sin(t*9)*math.sin(t*3.7)); w.tick(t); c(t)
     return w,u
 @shot(L0[3]-.15)
-def s03(D): return bedscene(D,'dusk',((5.2,-9.5,2.5),(0,2,2.9),46),((4.3,-7.6,2.1),(0,2,2.4),46),az=-40,el=12,sp=2.6,amb=.95,night=.35)
+def s03(D): return bedscene(D,'dusk',((5.2,-9.5,2.7),(-.2,2,.75),46),((4.3,-7.6,2.3),(-.2,2,.55),46),az=-75,el=14,sp=4.2,amb=1.0,PH2=60,night=.35)
 @shot(L0[4]+1.55,1)
 def s04(D):
     w=World('noon',az=-120,seed=9,el=42); h=poolset(w); m=Man(w,FALL,wind=(.2,1),amt=.9,z=0); t0=D-.62; f=splash(w,0,10.5,t0,1.0); c=cam(w,((-1.5,-7.2,2.0),(1.3,11,3.1),50),((-1.1,-6.4,1.8),(.6,11,2.3),50),D)
