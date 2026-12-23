@@ -28,6 +28,7 @@ def chunks():
         a=q[0][1]; e=q[-1][2]; nx=out[k+1][1][0][1] if k+1<len(out) else 1e9; C.append((a-.04,min(nx-.04,e+.45),[(x.rstrip(',;:').replace('...','…' if x.endswith('...') else ''),re.sub(r"[^\w']",'',x).lower() in KEY and (i,re.sub(r'\W','',x).lower()) not in SKIP) for x,_,_ in q]))
     return C
 CH=chunks()
+YC={9:225,10:900}  # shots where the usual caption height would hide the subject
 def textlayer(lines,size,yc,lh=1.10,blur=10):
     "lines=[[(word,yellow)]] -> premultiplied rgb, alpha (full frame rows only)"
     f=FONT(size); sp=size*.25; im=Image.new('L',(W,HT),0); col=Image.new('RGB',(W,HT),(255,255,255)); d=ImageDraw.Draw(im); dc=ImageDraw.Draw(col); y=yc-size*lh*len(lines)/2; box=[]
@@ -44,7 +45,7 @@ def cap(j):
     ws=[(w.upper(),k) for w,k in CH[j][2]]; size=80; f=FONT(size); wd=lambda q:sum(f.getlength(w) for w,_ in q)+size*.25*(len(q)-1)
     if wd(ws)<=880: ls=[ws]
     else: b=min(range(1,len(ws)),key=lambda i:max(wd(ws[:i]),wd(ws[i:]))) if len(ws)>1 else 0; ls=[ws[:b],ws[b:]] if b else [ws]
-    m=max(wd(q) for q in ls); size=int(size*min(1,900/m)); return textlayer(ls,size,1400)
+    m=max(wd(q) for q in ls); size=int(size*min(1,900/m)); i=int(np.searchsorted(ST,(CH[j][0]+.1)*FPS,'right')); return textlayer(ls,size,YC.get(i,1400))  # i = shot number, from 1
 @lru_cache(1)
 def endcard(): return textlayer([[('WHEN DID YOU',0)],[('LAST DO',0)],[('ABSOLUTELY',1)],[('NOTHING?',1)]],104,520,1.08,16)
 def shotof(f): i=int(np.searchsorted(ST,f,'right'))-1; return ST[i],ST[i+1]
@@ -56,6 +57,7 @@ def frame(f):
     a,b=shotof(f); p,q=f-1,f+1
     while not os.path.exists(F+f'{p:05d}.png') and p>=a: p-=1
     while not os.path.exists(F+f'{q:05d}.png') and q<b: q+=1
+    assert a<=p and q<b and q-p==2,f'frame {f}: neighbours {p},{q} not rendered yet'
     A,B=raw(p),raw(q); t=(f-p)/(q-p); g=lambda x:cv2.cvtColor(cv2.resize(x,(W//2,HT//2),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2GRAY); ga,gb=g(A),g(B); up=lambda u:cv2.resize(u,(W,HT),interpolation=cv2.INTER_LINEAR)*2
     u,v=up(DIS.calc(ga,gb,None)),up(DIS.calc(gb,ga,None)); x=cv2.remap(A,GX+v[...,0]*t,GY+v[...,1]*t,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32); y=cv2.remap(B,GX+u[...,0]*(1-t),GY+u[...,1]*(1-t),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32); return x*(1-t)+y*t
 YY,XX=np.mgrid[0:HT,0:W].astype(np.float32); VIG=(1-.24*np.clip((np.hypot((XX-W/2)/(W*.78),(YY-HT*.46)/(HT*.66))-.42),0,1)**1.6)[...,None]; NR=np.random.default_rng(3); GR=[cv2.GaussianBlur(NR.standard_normal((HT,W)).astype(np.float32),(0,0),.75)*2.0 for _ in range(7)]
