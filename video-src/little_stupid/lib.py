@@ -333,6 +333,13 @@ def brain():
         w=[field(sh,14,k)*.05 for k in(1,2)]; f=field(sh,3.5,5); ridge=1-np.exp(-np.abs(f)/.40); d=np.minimum(*hs); shell=np.exp(-(np.clip(-d,0,1)/.2)); d=np.minimum(hs[0]+.0,hs[1]+.0)-.035+.085*(1-ridge)
         cb=ell(P,(0,-.78,-.10),(.52,.36,.27))+.022*np.sin(P[2]*62+4*w[0]/.05*.3); st=caps(P,(0,-.42,-.1),(0,-.52,-.6),.17,.12); d=gaussian_filter(np.minimum(d,smin(cb,st,.05)).astype(np.float32),.8); return surf(d,ax,r)
     return cachedmesh('brain5',fn)
+def tube(P,pts,rad_,k=.02,n=22):
+    "smooth tapered tube through points (Catmull-Rom)"
+    p=np.array(pts,float); p=np.vstack([2*p[0]-p[1],p,2*p[-1]-p[-2]]); m=len(pts)-1; q=[]
+    for u in np.linspace(0,m-1e-6,n+1): i=int(u); f=u-i; a,b,c,d=p[i:i+4]; q.append(.5*(2*b+(c-a)*f+(2*a-5*b+4*c-d)*f*f+(3*b-a-3*c+d)*f**3))
+    r=np.interp(np.linspace(0,1,n+1),np.linspace(0,1,len(rad_)),rad_); D=np.full(P[0].shape,9.,np.float32)
+    for i in range(n): D=np.minimum(D,caps(P,q[i],q[i+1],r[i],r[i+1]))
+    return D
 def cat(part):
     "boxing cat, unit = 1 tall (paws separate, pivot at the shoulder)"
     def body():
@@ -343,13 +350,14 @@ def cat(part):
         ea=[]
         for s in(-1,1): e=caps(P,(.084*s,.055,.925),(.128*s,.045,1.085),.060,.005); e=np.maximum(e,-caps(P,(.088*s,.122,.93),(.126*s,.080,1.05),.040,.004)); ea.append(e)
         ey=[ell(P,(.058*s,.190,.866),(.034,.030,.026)) for s in(-1,1)]; d=sun_([tor]+hl,.05); d=smin(d,sun_([hd]+ea,.02),.06); d=np.maximum(d,-np.minimum(*ey)); tl=[]; q=[(0,-.2,.12),(.10,-.32,.08),(.24,-.34,.14),(.32,-.30,.30),(.29,-.27,.46),(.33,-.26,.60)]
-        for a,b in zip(q[:-1],q[1:]): tl.append(caps(P,a,b,.042))
-        d=smin(d,sun_(tl,.02),.05); f=field(d.shape,2.2,3); return surf(d+.0022*f,ax,r)
+        d=smin(d,tube(P,q,(.052,.046,.044,.042,.036)),.05); f=field(d.shape,5,3); return surf(gaussian_filter((d+.0012*f).astype(np.float32),.8),ax,r)
+    def eyes():
+        r=.0035; P,ax=grid((-.12,.10,.78),(.12,.26,.92),r); return surf(np.minimum(np.minimum(*[ell(P,(.056*s,.178,.868),(.030,.026,.030)) for s in(-1,1)]),ell(P,(0,.214,.834),(.019,.016,.013))),ax,r)
     def paw():
-        r=.006; P,ax=grid((-.12,-.12,-.14),(.12,.50,.16),r); d=sun_([caps(P,(0,0,0),(0,.20,-.05),.062,.05),caps(P,(0,.20,-.05),(0,.36,.03),.05,.045),ell(P,(0,.385,.05),(.062,.055,.06))],.03)
-        for x in(-.034,0,.034): d=smin(d,ell(P,(x,.425,.068),(.020,.024,.024)),.01)
+        r=.006; P,ax=grid((-.12,-.12,-.14),(.12,.50,.16),r); d=smin(tube(P,[(0,0,0),(0,.10,-.036),(0,.21,-.045),(0,.31,-.005),(0,.385,.05)],(.064,.058,.052,.047,.046)),ell(P,(0,.388,.05),(.062,.056,.06)),.03)
+        for x in(-.034,0,.034): d=smin(d,ell(P,(x,.428,.068),(.021,.024,.026)),.008)
         return surf(d,ax,r)
-    return cachedmesh('cat4_'+part,dict(body=body,paw=paw)[part])
+    return cachedmesh('cat5_'+part,dict(body=body,paw=paw,eyes=eyes)[part])
 def cucumber():
     def fn():
         r=.006; P,ax=grid((-.2,-.2,-.06),(.2,.24,1.08),r); q=[(0,0,.1),(0,.015,.35),(0,.02,.6),(0,.0,.9)]; d=sun_([caps(P,a,b,.118,.112) for a,b in zip(q[:-1],q[1:])],.02); th=np.arctan2(P[1],P[0]); d=d+.004*np.cos(th*9); g=field(d.shape,4.2,8); d=d-.013*np.clip(g-1.35,0,.6)/.6; d=smin(d,caps(P,(0,0,1.0),(.01,-.02,1.05),.022),.03); return surf(d,ax,r)

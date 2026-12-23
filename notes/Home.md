@@ -13,6 +13,7 @@ Open this `notes/` folder in Obsidian with **Open folder as vault**. Video files
 - [[Mandela Effect]]
 - [[Dunning–Kruger Effect]]
 - [[Baader–Meinhof Phenomenon]]
+- [[Why Smart People Watch Stupid Videos]]
 
 ## Working pages
 - [[Posting tracker]]

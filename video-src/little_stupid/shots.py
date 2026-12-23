@@ -52,7 +52,7 @@ def splash(w,x,y,t0,s=1,seed=1):
     return f
 
 # ================= SCENE 1 =================
-@shot(0)
+@shot(0,1)
 def s01(D):
     w=World('gold',az=0,seed=4,disc=4.6,disc_col=(3.2,1.75,.75),el=8.9,L=800); w.dunes(amp=9,carve=ridge(70,15)); w.terrain(w.h,(0,-30),0,span=50); m=Man(w,x=-3.6,y=70,yaw=-90,walk=True,brief=True,wind=(-1,.1),res=.016,v=1.25); w.dust((0,66,9),120,9,dens=.55,seed=1,speed=7); w.dust((0,20,-3),120,16,dens=.35,seed=2,speed=5)
     c=cam(w,((0,-30,3.4),(0,70,18.3),19),((0,-26,3.6),(0,70,18.0),16.5),D)
@@ -172,7 +172,7 @@ def s13(D):
     m=Man(w,x=0,y=7,yaw=0,walk=True,brief=True,v=1.0,wind=(-1,0),res=.018); w.dust((0,120,0),300,18,dens=.5,seed=11); c=cam(w,((-7,-14,12.5),(0,34,1.5),44),((6,-9,17),(0,38,1),44),D)
     def u(t): m.at(t); w.tick(t); c(t)
     return w,u
-@shot(L0[18]-.12)
+@shot(L0[18]-.12,1)
 def s14(D):
     w=World('gold',az=14,seed=20,el=12,L=170); w.dunes(amp=2.5,lam=140); w.terrain(w.h,(0,-3),0); d=doorm(w); R=np.random.default_rng(5)
     for j in range(70):
@@ -191,14 +191,14 @@ def s15(D):
         for o,a,_ in O: k=max(0,min(1,(t-a)/.5)) if a>=0 else 1; e=1-(1-k)**3; o.location.z=-2.6+2.55*e
         w.tick(t); c(t)
     return w,u
-@shot(L0[21]-.2)
+@shot(L0[21]-.2,1)
 def s16(D):
     w=World('dusk',az=0,seed=22,el=3,L=480,stars=.6); w.dunes(amp=9,flat=[(0,120,30,100,0)]); w.terrain(w.h,(0,-8),0); p=Phone(w,78,(0,120,0),sink=5,st=1.5); g=p.glow(900000); m=Man(w,x=0,y=0,yaw=0,walk=True,wind=(-1,0),res=.012); w.dust((0,88,-2),170,20,dens=.55,seed=14,col=(.20,.24,.34)); s0=L0[21]-.2
     def u(t): m.at(t); p.scroll(t+.2,1.9,.5); w.tick(t); y=m.p.y; z=w.h(0,y); w.look((.55-.06*t,y-4.2-.12*t,z+1.35),(0,120,30.5),46)
     return w,u
 @shot(L0[24]-.2)
 def s17(D):
-    w=World('storm',az=125,seed=5,L=640,el=26,sp=4.2,haze=(.44,.32,.22)); w.dunes(amp=6,flat=[(0,60,80,200,0)]); w.terrain(w.h,(0,-66),0); st=w.stone('cat',(.44,.32,.22),.12,0); a0=-122; C=w.add('cat',cat('body'),(-14,60,-1),(0,0,rad(a0)),42,st); M0=Matrix.Rotation(rad(a0),3,'Z'); PW=[(w.add('paw',cat('paw'),(0,0,0),(0,0,0),42,st),s) for s in(-1,1)]
+    w=World('storm',az=125,seed=5,L=640,el=26,sp=4.2,haze=(.44,.32,.22)); w.dunes(amp=6,flat=[(0,60,80,200,0)]); w.terrain(w.h,(0,-66),0); st=w.stone('cat',(.44,.32,.22),.12,0); a0=-122; C=w.add('cat',cat('body'),(-14,60,-1),(0,0,rad(a0)),42,st); ey=w.add('eyes',cat('eyes'),mat=w.pbr('obs',(.012,.010,.009),.12,spec=.7)); ey.parent=C; M0=Matrix.Rotation(rad(a0),3,'Z'); PW=[(w.add('paw',cat('paw'),(0,0,0),(0,0,0),42,st),s) for s in(-1,1)]
     def cg(N):
         P=N.new('ShaderNodeTexCoord').outputs['Object']; p=N.new('ShaderNodeBsdfPrincipled'); N.put(p.inputs[0],N.mix(N.sm(.35,.7,N.noise(N.v('MULTIPLY',P,(1,1,.15)),14,3)),(.030,.105,.016),(.085,.20,.040))); p.inputs['Roughness'].default_value=.42; return p.outputs[0]
     K=w.add('cuke',cucumber(),(15.5,58,-2),(0,0,0),43,w.mat('cuke',cg)); ch=chair(w,(0,-57,w.h(0,-57))); ch.rotation_euler=(0,0,0); m=Man(w,dict(SIT,legL=(86,8,84),legR=(86,8,84),armL=(28,8,52),armR=(28,8,52)),0,-57,0,z=w.h(0,-57)+.62,wind=(-1,0),res=.012); w.dust((0,40,-2),190,17,dens=.75,seed=15,speed=6); c=cam(w,((0,-62.4,1.75),(0,60,22),43),((0,-61.4,1.7),(0,60,23),42),D)
@@ -230,7 +230,7 @@ def s19(D):
     w.box((420,420,.01),(0,100,-.4),mat=w.mat('lake',b)); L=w.point((-90,40,60),2.2e6,(1,.62,.42),r=20); m=Man(w,SIT,0,2,0,z=.35,res=.014,wind=(-1,0),amt=.25); w.box((3.2,1.6,.9),(0,1.9,-.25),mat=w.stone('rk',(.3,.24,.2),.6,0),bev=.2); c=cam(w,((0,-7,2.6),(0,120,18),46),((0,-6,2.4),(0,120,19),45),D)
     def u(t): m.at(t); w.tick(t); c(t)
     return w,u
-@shot(L0[28]-.2)
+@shot(L0[28]-.2,1)
 def s20(D):
     w=World('gold',az=18,seed=26,el=10,L=480,disc=2.4); w.dunes(amp=7,lam=230,flat=[(0,30,45,150,0)]); w.terrain(w.h,(0,-2.2),0,nr=900); b=briefcase(w,(-.17,.1,-.04),(rad(-9),rad(5),rad(24))); b.scale=(1,1,1); m=Man(w,x=.12,y=1.6,yaw=-3,walk=True,wind=(-1,0),res=.010,v=1.15); w.dust((0,30,-2),90,12,dens=.55,seed=17); c=cam(w,((.05,-1.55,.60),(0,6,.72),42),((.16,-1.85,.70),(0,6,.95),42),D)
     def u(t): m.at(t); w.tick(t); f=float(ss(1.2,2.8,t)); c(t,focus=(0,lerp(0,m.p.y,f),.3),fstop=2.2)
@@ -340,7 +340,7 @@ def s32(D):
 def s33(D): return sitscene(D,((0,-34,8.5),(0,40,20.6),25),((0,-31,9.0),(0,40,20.3),23),el=9.5,disc=6.2,disc_col=(3.4,1.75,.7),L=640,brn=True,res=.016)
 @shot(L0[44]-.35)
 def s34(D):
-    w=World('gold',az=-125,seed=9,el=27,L=700); poolset(w); st=w.stone('cat',(.44,.33,.23),.12,0); C=w.add('cat',cat('body'),(-5,82,-1),(0,0,rad(168)),42,st); R=Matrix.Rotation(rad(168),3,'Z')
+    w=World('gold',az=-125,seed=9,el=27,L=700); poolset(w); st=w.stone('cat',(.44,.33,.23),.12,0); C=w.add('cat',cat('body'),(-5,82,-1),(0,0,rad(168)),42,st); ey=w.add('eyes',cat('eyes'),mat=w.pbr('obs',(.012,.010,.009),.12,spec=.7)); ey.parent=C; R=Matrix.Rotation(rad(168),3,'Z')
     for s in(-1,1): w.add('paw',cat('paw'),Vector((-5,82,-1))+R@Vector((s*5,3.4,28.5)),(rad(-38),0,rad(168-s*8)),42,st)
     m=Man(w,dict(STAR,ground=1,head=2,legL=(2,6,3),legR=(0,7,2),armL=(6,74,6),armR=(6,78,4)),2.7,11,90,z=4.74,wind=(-1,-.2),amt=.8,res=.012); c=cam(w,((-3.0,-9.5,1.6),(.9,20,8.4),54),((-2.0,-8.0,1.6),(1.0,20,8.0),52),D)
     def u(t): m.at(t); w.tv.outputs[0].default_value=t; w.tick(t); c(t)
