@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runAll, diff, Sheet } from '../games/macro-office/vba.js';
-import { LEVELS, PLAY, source, answers } from '../games/macro-office/levels.js';
+import { runAll, diff, day, format } from '../games/macro-office/vba.js';
+import { LEVELS, PLAY, TOOLS, CHAPTERS, source, answers } from '../games/macro-office/levels.js';
 
 const go = (body, grid) => runAll(`Sub T()\n${body}\nEnd Sub`, grid);
 const a1 = (body, grid) => { const r = go(body, grid); assert.equal(r.error?.message, undefined); return r.sheet.peek(1, 1).v; };
@@ -51,6 +51,12 @@ LEVELS.forEach((lv, i) => test(`level ${i + 1}: the answer runs on both sheets, 
   const want = runAll(source(lv), lv.grid);
   assert.equal(want.error, undefined);
   if (lv.other) assert.equal(runAll(source(lv), lv.other).error, undefined);
+  const at = (g) => runAll(source(lv), g).book;
+  if (lv.write) {
+    // The unfinished start must run without errors but not pass.
+    const r = runAll(lv.start, lv.grid); assert.equal(r.error, undefined); assert.ok(diff(r.book, at(lv.grid)));
+    return;
+  }
   if (lv.ask) {
     assert.ok(lv.ask.includes(lv.answer));
     const cells = [...want.sheet.cells].filter(([, c]) => c.v !== null).map(([k]) => { const [r, c] = k.split(','); return 'ABC'[c - 1] + r; }).join(', ');
@@ -62,8 +68,63 @@ LEVELS.forEach((lv, i) => test(`level ${i + 1}: the answer runs on both sheets, 
   right.forEach((a, k) => all.forEach((c) => {
     if (c === a) return;
     const src = source(lv, right.map((x, j) => (j === k ? c : x)));
-    const passes = [lv.grid, lv.other].filter(Boolean).every((g) => { const r = runAll(src, g); return !r.error && !diff(r.sheet, runAll(source(lv), g).sheet); });
+    const passes = [lv.grid, lv.other].filter(Boolean).every((g) => { const r = runAll(src, g); return !r.error && !diff(r.book, at(g)); });
     assert.ok(!passes, `${c} also works for ${a}`);
   }));
 }));
 test('free play sample runs', () => assert.equal(runAll(PLAY.code, PLAY.grid).sheet.peek(7, 2).v, 8));
+
+const two = { Data: [['Name', 'N'], ['a', 1], ['b', 2]], Report: [['x']] };
+const book = (body, grid = two) => { const r = go(body, grid); assert.equal(r.error?.message, undefined, body); return r.book.sheets; };
+test('sheets: Set, names, active sheet and mixed-sheet mistakes', () => {
+  assert.equal(book('Dim w As Worksheet\nSet w = Worksheets("report")\nw.Range("A2").Value = Sheets(1).Cells(3, 2).Value & w.Name')[1].peek(2, 1).v, '2Report');
+  assert.equal(book('Worksheets("Report").Activate\nRange("B1") = 5')[1].peek(1, 2).v, 5);
+  assert.equal(book('With ThisWorkbook.Worksheets("Report")\n.Range(.Cells(1, 2), .Cells(2, 2)).Value = 7\nEnd With')[1].peek(2, 2).v, 7);
+  assert.match(err('Worksheets("Dta").Range("A1") = 1', two).message, /error 9.*"Dta"/);
+  assert.match(err('Dim w As Worksheet\nw = Worksheets("Data")', two).message, /error 91/);
+  assert.match(err('Worksheets("Report").Range(Cells(1, 1), Cells(2, 2)).Value = 1', two).message, /different sheet/);
+  assert.match(err('.Range("A1") = 1').message, /With/);
+});
+test('dates and number formats', () => {
+  const g = [['', day(2026, 3, 9)]];
+  assert.equal(a1('Range("A1") = Month(Range("B1").Value) & "/" & Year(Range("B1").Value)', g), '3/2026');
+  assert.equal(a1('Range("A1") = Format(Range("B1").Value, "ddd d mmmm yy")', g), 'Mon 9 March 26');
+  assert.equal(a1('Dim d As Date\nd = DateSerial(2026, 13, 1)\nRange("A1") = "" & (d - 1)'), '31/12/2026');
+  assert.equal(a1('Range("A1") = Range("B1").Value - DateSerial(2026, 3, 1)', g), 8);
+  assert.deepEqual([[1234.5, '#,##0.00'], [0.256, '0%'], [-0.5, '0.0%'], [7, '000'], [1234567, '#,##0'], [2.675, '0.00'], [5, '"RM" 0.00'], [-0.001, '0.00']].map(([v, f]) => format(v, f)), ['1,234.50', '26%', '-50.0%', '007', '1,234,567', '2.68', 'RM 5.00', '0.00']);
+});
+test('sheet tools: SumIf, CountIf, VLookup, Sort, Delete, Copy, clear', () => {
+  const g = [['', 'n', 10], ['', 'S', 5], ['', 'N', 1], ['', 'x', '']];
+  assert.equal(a1('Range("A1") = WorksheetFunction.SumIf(Range("B:B"), "N", Range("C:C"))', g), 11);
+  assert.equal(a1('Range("A1") = WorksheetFunction.CountIf(Range("C1:C4"), ">4")', g), 2);
+  assert.equal(a1('Range("A1") = WorksheetFunction.VLookup("s", Range("B1:C4"), 2, False)', g), 5);
+  assert.match(err('x = WorksheetFunction.VLookup("zz", Range("B1:C4"), 2, False)', g).message, /could not find/);
+  const col = (b, c = 2) => { const s = go(b, g).sheet; return [1, 2, 3, 4].map((r) => s.peek(r, c).v); };
+  assert.deepEqual(col('Range("B1:C4").Sort Key1:=Range("C1"), Order1:=xlDescending, Header:=xlNo'), ['n', 'S', 'N', 'x']);
+  assert.deepEqual(col('Range("B1:C4").Sort Key1:=Range("C1"), Order1:=xlAscending, Header:=xlYes', 3), [10, 1, 5, null]);
+  assert.deepEqual(col('Rows(2).Delete'), ['n', 'N', 'x', null]);
+  assert.deepEqual(col('Range("B1:B2").Copy Range("B3")'), ['n', 'S', 'n', 'S']);
+  assert.deepEqual(col('Range("B2:B100").ClearContents'), ['n', null, null, null]);
+});
+test('several Subs keep their own variables, and Exit Sub returns to the caller', () => {
+  const r = runAll('Sub Main()\nx = 1\nCall Other\nRange("A1") = x\nEnd Sub\nSub Other()\nx = 9\nRange("A2") = x\nExit Sub\nRange("A2") = 0\nEnd Sub');
+  assert.deepEqual([r.sheet.peek(1, 1).v, r.sheet.peek(2, 1).v], [1, 9]);
+  assert.match(runAll('Sub A()\nA\nEnd Sub').error.message, /calling each other/);
+});
+test('Option Explicit, Const and Select Case', () => {
+  const e = runAll('Option Explicit\nSub A()\nDim total As Long\nRange("A1") = 1\ntotal = totl + 1\nEnd Sub');
+  assert.match(e.error.message, /"totl"/); assert.equal(e.error.line, 4); assert.equal(e.sheet.peek(1, 1).v, null, 'nothing ran');
+  assert.match(err('Const R As Double = 2\nR = 3').message, /Const/);
+  const f = (x) => a1(`Select Case ${x}\nCase 1, 2\nr = "low"\nCase 3 To 5\nr = "mid"\nCase Is > 100\nr = "huge"\nCase Else\nr = "high"\nEnd Select\nRange("A1") = r`);
+  assert.deepEqual([f(2), f(4), f(500), f(50)], ['low', 'mid', 'huge', 'high']);
+  assert.match(err('Exit For').message, /inside a loop/);
+  assert.match(err('On Error Resume Next').message, /not in this game/);
+});
+test('every toolbox macro runs, and the monthly report is right twice in a row', () => {
+  for (const t of TOOLS) assert.equal(runAll(t.code, PLAY.grid).error, undefined, t.name);
+  const twice = TOOLS[0].code.replace('Sub MonthlyReport', 'Sub Main()\nWorksheets("Report").Range("B1").Value = DateSerial(2026, 3, 15)\nMonthlyReport\nMonthlyReport\nEnd Sub\n\nSub MonthlyReport');
+  const r = runAll(twice, PLAY.grid), rep = r.book.sheets[2];
+  assert.equal(r.error, undefined);
+  assert.deepEqual([1, 3, 4, 5, 6, 7, 8].map((i) => `${rep.text(i, 1)} ${rep.text(i, 2)}`.trim()), ['Month Mar 2026', 'Team Total', 'South 200.00', 'North 150.00', 'East 90.00', 'Total 440.00', '']);
+});
+test('chapters start at the right lessons', () => assert.deepEqual(CHAPTERS.map((c) => LEVELS[c.from].title), ['Say hello', 'Two sheets', 'Clean the names', 'Bonus list']));

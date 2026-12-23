@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Macro Office</title>
-<meta name="claude:search" content="A game that teaches Excel VBA macros. Fill the gaps in real VBA code, run it one line at a time on a simulated spreadsheet, and watch cells and variables change. Fifteen short lessons from Range and Cells to loops, If and last row, plus free play. Styled like a 1990s office desktop. A beginner coding tutorial and VBA simulator.">
+<meta name="claude:search" content="A game that teaches Excel VBA macros. Fill the gaps in real VBA code, run it one line at a time on simulated sheets, and watch cells and variables change. 35 lessons from Range and loops to a full monthly report, cleaning data and safe habits, plus a toolbox of macros to copy and free play. Styled like a 1990s office desktop. A VBA tutorial and simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Cousine:wght@400;700&display=swap">
 <style>
@@ -34,6 +34,11 @@ header button{color:var(--ink)}
 #bar{display:flex;gap:6px;align-items:center;padding:3px 0;font-size:14px}
 #bar b{width:52px;text-align:center;background:#fff;border:1px solid var(--dim)}
 #bar span{flex:1;background:#fff;border:1px solid var(--dim);padding:0 6px;height:22px;overflow:hidden;white-space:nowrap}
+#tabs{display:flex;gap:3px;padding-top:3px}
+#tabs button{min-height:36px;font-size:14px;padding:0 14px}
+#tabs button[aria-pressed=true]{background:#fff;font-weight:700}
+#tabs button.read{box-shadow:inset 0 -5px 0 #3a72e8}
+caption{text-align:left;font-weight:700;font-size:14px;padding:6px 4px 3px}
 #wrap{position:relative;overflow:auto;background:#fff;border:2px solid;border-color:var(--dim) var(--lite) var(--lite) var(--dim);max-height:30vh}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px}
 th{background:var(--face);font-weight:400;border:1px solid #a49e94;font-size:13px;padding:0}
@@ -46,12 +51,12 @@ td.miss{box-shadow:inset 0 0 0 3px #d93a20}
 @keyframes pop{0%{background:var(--pop)}}
 #ide{min-height:0}
 #code{flex:1;min-height:0;overflow:auto;background:#fff;border:2px solid;border-color:var(--dim) var(--lite) var(--lite) var(--dim);margin:0;padding:4px 0;font:16px/1.3 var(--code)}
-#code>div{display:block;width:max-content;min-width:100%;padding:3px 10px 3px 4px;white-space:pre;cursor:pointer;border-left:6px solid transparent}
+#code>div{display:block;padding:3px 8px 3px 40px;text-indent:-36px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;border-left:6px solid transparent}
 #code>div.now{background:#fff0a3;border-color:#e2a500}
 #code>div.err{background:#ffd9d2;border-color:#d93a20}
 #code>div.pick{border-color:#8fb0f5}
 .kw{color:#0b23b8}.st{color:#a3230f}.cm{color:#1b7a43}
-.gap{font:inherit;min-height:30px;min-width:48px;padding:0 7px;border:2px dashed #7a746a;background:#f3f0e8;white-space:pre}
+.gap{font:inherit;text-indent:0;max-width:100%;min-height:30px;min-width:48px;padding:0 7px;border:2px dashed #7a746a;background:#f3f0e8;white-space:pre}
 .gap.full{border-style:solid;border-color:#7a746a;background:#e4ecff}
 .gap[aria-pressed=true]{border:2px solid var(--ink);background:var(--pop)}
 #text{flex:1;min-height:0;width:100%;resize:none;border:2px solid;border-color:var(--dim) var(--lite) var(--lite) var(--dim);border-radius:0;font:16px/1.5 var(--code);padding:6px 8px;white-space:pre;overflow:auto;background:#fff;color:var(--ink)}
@@ -64,22 +69,31 @@ td.miss{box-shadow:inset 0 0 0 3px #d93a20}
 #chips button{font-family:var(--code);background:#fff;padding:0 11px}
 #chips button.used{opacity:.45}
 #run{display:flex;gap:6px}
-#run button{flex:1;padding:0 6px}
-#run #go{flex:1.6;background:var(--pop);font:600 22px/1 "Pixelify Sans",Tahoma,sans-serif}
+#run button{flex:1 1 auto;padding:0 6px;white-space:nowrap}
+#run #go{flex:2 1 auto;background:var(--pop);font:600 22px/1 "Pixelify Sans",Tahoma,sans-serif}
 dialog{border:2px solid;border-color:var(--lite) var(--dim) var(--dim) var(--lite);background:var(--face);color:var(--ink);padding:18px 16px;width:min(460px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
 dialog::backdrop{background:#06393bcc}
 dialog h2{font-size:30px}
+#tools{width:min(720px,calc(100% - 16px))}
 dialog p{margin:10px 0}
 .stars{display:flex;gap:5px;margin:10px 0}.stars svg{width:40px;height:40px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .row .main{background:var(--pop);font:600 22px/1 "Pixelify Sans",Tahoma,sans-serif;flex:1}
 #list{display:grid;gap:6px;margin-top:12px}
+#list h3{font:700 16px/1.3 Tahoma,Verdana,sans-serif;margin:10px 0 0;display:flex;justify-content:space-between}
+#list button.here{background:#fffbd1}
+#tools article{border-top:2px solid var(--dim);padding:12px 0}
+#tools h3{font:700 17px/1.3 Tahoma,Verdana,sans-serif;margin:0}
+#tools p{margin:4px 0}
+#tools pre{background:#fff;border:2px solid;border-color:var(--dim) var(--lite) var(--lite) var(--dim);padding:8px;margin:6px 0;font:14px/1.4 var(--code);overflow:auto;max-height:260px;-webkit-user-select:text;user-select:text}
+#tools .row{margin-top:6px}
+#tools ul{margin:6px 0;padding-left:20px}#tools li{margin:4px 0}
 #list button{display:flex;align-items:center;gap:8px;text-align:left;width:100%}
 #list span{flex:1}#list .stars{margin:0;gap:1px}#list .stars svg{width:16px;height:16px}
 details{margin-top:10px}summary{cursor:pointer;min-height:32px;font-weight:700}
 ol{margin:4px 0;padding-left:22px}
-@media(max-width:759px){main{gap:6px;padding:6px}#desk{gap:6px}#wrap{max-height:23vh}#chips{flex-wrap:nowrap;overflow-x:auto}#chips button{flex:none}#say{font-size:15px;padding:5px 10px;min-height:56px}#bot{width:54px;height:54px}#bar{display:none}#vars{min-height:28px;padding-top:4px;flex-wrap:nowrap;overflow-x:auto}#vars span{flex:none}.win h2{line-height:21px}}
-@media(min-width:760px){#desk{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.25fr)}#wrap{max-height:none;flex:1}td{height:32px}}
+@media(max-width:759px){#code{font-size:15px}#sheet table:not(.on),caption{display:none}main{gap:6px;padding:6px}#desk{gap:6px}#wrap{max-height:23vh}#chips{flex-wrap:nowrap;overflow-x:auto}#chips button{flex:none}#say{font-size:15px;padding:5px 10px;min-height:56px}#bot{width:54px;height:54px}#bar{display:none}#vars{min-height:28px;padding-top:4px;flex-wrap:nowrap;overflow-x:auto}#vars span{flex:none}.win h2{line-height:21px}}
+@media(min-width:760px){#tabs{display:none}#desk{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.25fr)}#wrap{max-height:none;flex:1}td{height:32px}}
 @media(prefers-reduced-motion:reduce){td.write{animation:none}}
 </style>
 </head>
@@ -88,10 +102,10 @@ ol{margin:4px 0;padding-left:22px}
 <main>
   <header><h1>Macro Office</h1>
     <button id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" stroke-linejoin="round"/><path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
-    <button id="menu">Lessons</button></header>
+    <button id="menu">Menu</button></header>
   <div id="help"><svg id="bot" viewBox="0 0 80 80" aria-hidden="true"></svg><p id="say" aria-live="polite"></p></div>
   <div id="desk">
-    <section class="win" id="excel" aria-label="Spreadsheet"><h2 id="book"></h2><div id="bar"><b id="cell">A1</b><span id="fx"></span></div><div id="wrap"><table id="sheet"></table></div></section>
+    <section class="win" id="excel" aria-label="Spreadsheet"><h2 id="book"></h2><div id="bar"><b id="cell">A1</b><span id="fx"></span></div><div id="wrap"><div id="sheet"></div></div><div id="tabs" role="group" aria-label="Sheets" hidden></div></section>
     <section class="win" id="ide" aria-label="Code editor"><h2>Visual Basic editor</h2><div id="code"></div><textarea id="text" hidden aria-label="VBA code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div id="vars"></div></section>
   </div>
   <div id="dock"><div id="chips" role="group" aria-label="Pieces of code"></div>
@@ -100,20 +114,24 @@ ol{margin:4px 0;padding-left:22px}
 <dialog id="won" aria-labelledby="wonT"><h2 id="wonT"></h2><div class="stars" id="wonS"></div><p id="wonP"></p>
   <details><summary>Try it in real Excel</summary><ol><li>Tap Copy code.</li><li>In Excel on a computer, press Alt + F11.</li><li>Choose Insert, then Module, and paste.</li><li>Press F5 to run it, or F8 to go line by line.</li></ol></details>
   <div class="row"><button id="copy">Copy code</button><button id="look">Look again</button><button id="next" class="main">Next</button></div></dialog>
-<dialog id="pick" aria-labelledby="pickT"><h2 id="pickT">Lessons</h2><div id="list"></div><div class="row"><button id="close">Close</button></div></dialog>
+<dialog id="pick" aria-labelledby="pickT"><h2 id="pickT">Lessons</h2><div class="row"><button id="box">Toolbox</button><button id="free">Free play</button><button id="close">Close</button></div><div id="list"></div></dialog>
+<dialog id="tools" aria-labelledby="toolsT"><h2 id="toolsT">Toolbox</h2><p>Macros to copy, change and use at work. Tap Try it to run one in free play first.</p><div class="row"><button id="toolsX">Close</button></div><div id="recipes"></div></dialog>
 
 <script type="module">
-import { Sheet, parse, run, runAll, diff, css, show, addr, colName, VbaError } from './vba.js';
-import { LEVELS, PLAY, GAP, answers, source } from './levels.js';
+import { Book, parse, run, runAll, diff, css, show, addr, colName, VbaError } from './vba.js';
+import { LEVELS, CHAPTERS, PLAY, TOOLS, HABITS, SNIPS, GAP, answers, source } from './levels.js';
 
 const $ = (id) => document.getElementById(id);
-const KEY = 'macro-office', FREE = LEVELS.length;
+const KEY = 'macro-office', FREE = 'free';
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 let s = { level: 0, best: {}, drafts: {}, play: PLAY.code, sound: true };
 try { s = { ...s, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+// Version 1 had 15 lessons and saved free play as number 15.
+if (!s.v) { if (s.level === 15) s.level = FREE; s.v = 2; }
+if (s.level !== FREE && !LEVELS[s.level]) s.level = 0;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
 
-let lv, fills, slot, typing, sheet, job = null, tries, solved, timer;
+let lv, fills, slot, typing, book, tab = 0, job = null, tries, solved, helped, timer;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* sound */
@@ -132,33 +150,41 @@ function bot(mood = 'idle') {
 function say(t, mood = '') { $('say').textContent = t; $('say').className = mood; bot(mood || 'idle'); }
 
 /* sheet */
+const many = () => book.sheets.length > 1;
+const place = (r, c, name) => (many() ? `${name}!` : '') + addr(r, c);
 function drawSheet(marks = {}) {
-  const grid = lv.grid, used = sheet.used().filter(([r, c]) => r <= 30 && c <= 12);
-  const rows = Math.max(lv.rows || 0, grid.length, 4, ...used.map(([r]) => r)), cols = Math.max(4, ...grid.map((r) => r.length), ...used.map(([, c]) => c));
-  let h = `<tr><th></th>${Array.from({ length: cols }, (_, c) => `<th scope="col">${colName(c + 1)}</th>`).join('')}</tr>`;
-  for (let r = 1; r <= rows; r++) {
-    h += `<tr><th scope="row">${r}</th>`;
-    for (let c = 1; c <= cols; c++) {
-      const x = sheet.peek(r, c), k = `${r},${c}`, cl = [typeof x.v === 'number' ? 'n' : '', marks[k] || ''].join(' ');
-      h += `<td id="c${r}-${c}" class="${cl}" style="${x.fill != null ? `background:${css(x.fill)};` : ''}${x.color != null ? `color:${css(x.color)};` : ''}${x.bold ? 'font-weight:700' : ''}">${esc(show(x.v))}</td>`;
+  $('sheet').innerHTML = book.sheets.map((sh, n) => {
+    const grid = Array.isArray(lv.grid) ? lv.grid : lv.grid[sh.name], used = sh.used().filter(([r, c]) => r <= 40 && c <= 12);
+    const rows = Math.max(lv.rows || 0, grid.length, 4, ...used.map(([r]) => r)), cols = Math.max(many() ? 3 : 4, ...grid.map((r) => r.length), ...used.map(([, c]) => c));
+    let h = `<table class="${n === tab ? 'on' : ''}">${many() ? `<caption>${esc(sh.name)}</caption>` : ''}<tr><th></th>${Array.from({ length: cols }, (_, c) => `<th scope="col">${colName(c + 1)}</th>`).join('')}</tr>`;
+    for (let r = 1; r <= rows; r++) {
+      h += `<tr><th scope="row">${r}</th>`;
+      for (let c = 1; c <= cols; c++) {
+        const x = sh.peek(r, c);
+        h += `<td id="s${n}c${r}-${c}" class="${typeof x.v === 'number' ? 'n' : ''} ${marks[`${r},${c},${sh.name}`] || ''}" style="${x.fill != null ? `background:${css(x.fill)};` : ''}${x.color != null ? `color:${css(x.color)};` : ''}${x.bold ? 'font-weight:700' : ''}">${esc(sh.text(r, c))}</td>`;
+      }
+      h += '</tr>';
     }
-    h += '</tr>';
-  }
-  $('sheet').innerHTML = h;
+    return h + '</table>';
+  }).join('');
+  $('tabs').hidden = !many();
+  const busy = Object.keys(marks).map((k) => k.split(',')[2]);
+  $('tabs').innerHTML = many() ? book.sheets.map((sh, n) => `<button data-tab="${n}" aria-pressed="${n === tab}" class="${n !== tab && busy.includes(sh.name) ? 'read' : ''}">${esc(sh.name)}</button>`).join('') : '';
 }
-function visit([r, c]) {
-  $('cell').textContent = addr(r, c); $('fx').textContent = show(sheet.peek(r, c).v);
-  const td = $(`c${r}-${c}`), w = $('wrap'); if (td) w.scrollTop = Math.max(0, td.offsetTop - w.clientHeight / 2);
+function visit([r, c, name]) {
+  const n = Math.max(0, book.sheets.findIndex((x) => x.name === name)), td = $(`s${n}c${r}-${c}`), w = $('wrap');
+  $('cell').textContent = addr(r, c); $('fx').textContent = (many() ? `${book.sheets[n].name}: ` : '') + show(book.sheets[n].peek(r, c).v);
+  if (td?.offsetParent) w.scrollTop = r === 1 && n === 0 ? 0 : Math.max(0, td.offsetTop - w.clientHeight / 2);
 }
 
 /* code */
-const WORD = /("(?:[^"]|"")*"?)|('.*)|\b(Sub|End|Dim|As|For|Each|In|To|Step|Next|If|Then|Else|ElseIf|Do|While|Until|Loop|Wend|Exit|Set|And|Or|Not|Mod|True|False|Long|Integer|Double|String|Boolean)\b/gi;
+const WORD = /("(?:[^"]|"")*"?)|('.*)|\b(Sub|End|Dim|Const|With|Select|Case|Is|Call|Option|Explicit|Worksheet|Range(?=[,\s]*(?:$|,))|Date(?=[,\s]*(?:$|,))|As|For|Each|In|To|Step|Next|If|Then|Else|ElseIf|Do|While|Until|Loop|Wend|Exit|Set|And|Or|Not|Mod|True|False|Long|Integer|Double|String|Boolean)\b/gi;
 const paint = (t) => { let o = '', i = 0; for (const m of t.matchAll(WORD)) { o += esc(t.slice(i, m.index)) + `<span class="${m[1] ? 'st' : m[2] ? 'cm' : 'kw'}">${esc(m[0])}</span>`; i = m.index + m[0].length; } return o + esc(t.slice(i)); };
 const program = () => (typing ? $('text').value : lv.code ? source(lv, fills) : s.play);
 function drawCode() {
   let n = 0;
   const lines = typing || !lv.code ? program().split('\n').map((t) => paint(t) || ' ') : lv.code.map(([t]) => t.split(GAP).map((p, j) => {
-    if (j % 2 === 0) return paint(p);
+    if (j % 2 === 0) return paint(p) || (lv.code.length && !t ? ' ' : '');
     const k = n++, v = fills[k];
     return `<button class="gap ${v ? 'full' : ''}" data-gap="${k}" aria-pressed="${slot === k && !job}" aria-label="Gap ${k + 1}: ${v ? esc(v) : 'empty'}">${v ? paint(v) : '    '}</button>`;
   }).join(''));
@@ -172,7 +198,7 @@ function mark(line, cls) {
 let before = {};
 function drawVars(vars) {
   const now = {};
-  for (const [k, v] of vars || []) now[k] = v !== null && typeof v !== 'object' && typeof v === 'string' ? `"${v}"` : v === null ? 'Empty' : show(v);
+  for (const [k, v] of vars || []) now[k] = typeof v === 'string' ? `"${v}"` : v === null ? 'Empty' : show(v);
   $('vars').innerHTML = Object.keys(now).length ? Object.entries(now).map(([k, v]) => `<span class="${before[k] !== undefined && before[k] !== v ? 'new' : ''}">${esc(names[k] || k)} = ${esc(v)}</span>`).join('') : '<em>Variables show here while the code runs.</em>';
   before = now;
 }
@@ -182,12 +208,13 @@ function drawDock() {
   const c = $('chips');
   if (lv.ask) c.innerHTML = lv.ask.map((a) => `<button data-ask="${esc(a)}" ${job || solved ? 'disabled' : ''}>${esc(a)}</button>`).join('');
   else if (lv.code && !typing) c.innerHTML = pool.map((t, i) => `<button data-chip="${i}" class="${fills.includes(t) ? 'used' : ''}" ${job ? 'disabled' : ''}>${paint(t)}</button>`).join('');
+  else if (typing && !job) c.innerHTML = SNIPS.map((t, i) => `<button data-snip="${i}" aria-label="Insert ${esc(t.trim() || 'two spaces')}">${esc(t.trim() || 'Tab')}</button>`).join('');
   else c.innerHTML = '';
   c.hidden = !c.innerHTML;
   $('go').hidden = $('step').hidden = !!lv.ask && !solved;
   $('go').textContent = job?.auto ? 'Pause' : 'Run';
-  $('type').hidden = !!lv.ask;
-  $('type').textContent = typing ? (lv.code ? 'Use pieces' : 'Done') : lv.code ? 'Type it' : 'Edit';
+  $('type').hidden = !!lv.ask || (lv.write && tries < 2 && !solved && !helped);
+  $('type').textContent = typing ? (lv.write ? 'Answer' : lv.code ? 'Use pieces' : 'Done') : lv.write ? 'Go back' : lv.code ? 'Type it' : 'Edit';
   $('type').disabled = !!job;
   $('text').hidden = !typing || !!job; $('code').hidden = typing && !job;
 }
@@ -197,15 +224,16 @@ const mix = (a, seed) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { 
 function load(i) {
   stop();
   s.level = i;
-  lv = i === FREE ? { title: 'Free play', grid: PLAY.grid, rows: 7, say: 'Your own sheet. Tap Edit, write any macro you like, and run it.' } : LEVELS[i];
-  typing = false; solved = false; tries = 0;
+  lv = i === FREE ? { title: 'Free play', grid: PLAY.grid, rows: 7, say: 'Your own sheets. Tap Edit, write any macro you like, and run it.' } : LEVELS[i];
+  typing = !!lv.write; solved = false; helped = false; tries = 0; tab = 0;
   fills = lv.code && !lv.ask ? answers(lv).map((_, k) => lv.bug?.[k] ?? null) : [];
   slot = fills.findIndex((f) => !f); if (slot < 0) slot = fills.length ? 0 : null;
-  pool = lv.code && !lv.ask ? mix([...new Set([...answers(lv), ...lv.chips])], i + 3) : [];
+  pool = lv.code && !lv.ask && !lv.write ? mix([...new Set([...answers(lv), ...lv.chips])], i + 3) : [];
   $('book').textContent = i === FREE ? 'Book1: Free play' : `Lesson ${i + 1} of ${LEVELS.length}: ${lv.title}`;
-  wipe(); say(lv.say); drawDock(); store();
+  if (typing) $('text').value = s.drafts[i] ?? lv.start;
+  wipe(); say(lv.say); drawDock(); store(); $('code').scrollTop = 0; $('text').scrollTop = 0;
 }
-function wipe() { sheet = new Sheet(lv.grid); before = {}; drawSheet(); drawCode(); drawVars(); visit([1, 1]); }
+function wipe() { book = new Book(lv.grid); before = {}; drawSheet(); drawCode(); drawVars(); visit([1, 1]); }
 function stop() { clearTimeout(timer); job = null; }
 
 /* running */
@@ -213,14 +241,14 @@ function start(auto) {
   if (!lv.ask && lv.code && !typing && fills.includes(null)) { slot = fills.indexOf(null); drawCode(); say('Fill the yellow gap first. Tap a piece below.'); return false; }
   if (typing) { if (lv.code) s.drafts[s.level] = $('text').value; else s.play = $('text').value; store(); }
   const src = program();
-  sheet = new Sheet(lv.grid); before = {};
+  book = new Book(lv.grid); before = {};
   names = {}; for (const m of src.matchAll(/[A-Za-z]\w*/g)) names[m[0].toLowerCase()] ??= m[0];
   const trial = runAll(src, lv.grid), total = trial.steps;
   if (trial.error?.message.includes('never ends')) { drawCode(); drawDock(); crash(trial.error); return false; }
   job = { src, log: {}, auto, wait: Math.max(30, Math.min(calm ? 250 : 650, 12000 / Math.max(total, 1))), n: 0, skip: Math.ceil(total / 250) };
   if (!lv.ask || !solved) tries++;
   drawDock(); drawCode(); drawSheet(); drawVars(); say('Watch each line...', 'busy');
-  try { job.it = run(parse(src), sheet, job.log); } catch (e) { crash(e); return false; }
+  try { job.it = run(parse(src), book, job.log); } catch (e) { crash(e); return false; }
   return true;
 }
 function crash(e) {
@@ -234,6 +262,7 @@ function tickOn() {
     const r = job.it.next();
     if (r.done) { finish(); return; }
     if (++job.n > 5000) throw new VbaError(r.value, 'This loop never ends. In real Excel you would press Esc to stop it.');
+    if (job.tab) { tab = book.sheets.findIndex((x) => x.name === job.tab); job.tab = null; }
     drawSheet(job.shown || {});
     mark(r.value, 'now'); drawVars(job.log.vars); job.shown = {};
     tone(300 + (job.n % 5) * 40, 0, 0.03);
@@ -242,7 +271,7 @@ function tickOn() {
 // run() clears its notes when it moves on, so copy each line's reads and writes as they happen.
 function follow() {
   if (!job) return;
-  const log = job.log, wrap = (name, cls) => { let list = []; Object.defineProperty(log, name, { configurable: true, get: () => list, set: () => { list = []; const push = list.push.bind(list); list.push = (x) => { (job && job.log === log) && ((job.shown ??= {})[x.join()] = cls === 'read' && job.shown[x.join()] === 'write' ? 'write' : cls, job.at = x); return push(x); }; } }); log[name] = []; };
+  const log = job.log, wrap = (name, cls) => { let list = []; Object.defineProperty(log, name, { configurable: true, get: () => list, set: () => { list = []; const push = list.push.bind(list); list.push = (x) => { (job && job.log === log) && ((job.shown ??= {})[x.join()] = cls === 'read' && job.shown[x.join()] === 'write' ? 'write' : cls, job.at = x, cls === 'write' && (job.tab = x[2])); return push(x); }; } }); log[name] = []; };
   wrap('reads', 'read'); wrap('writes', 'write');
 }
 function advance() {
@@ -261,21 +290,23 @@ function step() {
   clearTimeout(timer); job.auto = false; drawDock(); advance();
 }
 function finish() {
-  const { src, log, shown } = job; stop();
+  const { src, log, shown } = job; if (job.tab) tab = book.sheets.findIndex((x) => x.name === job.tab); stop();
   drawSheet(shown || {}); drawVars(log.vars); mark(-1, 'now'); drawDock();
   $('code').querySelectorAll('.now').forEach((e) => e.classList.remove('now'));
   if (!lv.code) return say(log.says.length ? `Done. Message box: ${log.says.at(-1)}` : 'Done! Change something and run it again.', 'good');
   if (lv.ask) return solved === 'again' ? say('That is how it runs.', 'good') : win(lv.guess === lv.answer ? 3 : 1);
-  const d = diff(sheet, runAll(source(lv), lv.grid).sheet);
+  const d = diff(book, runAll(source(lv), lv.grid).book);
   if (d) {
-    drawSheet({ [`${d.r},${d.c}`]: 'miss' }); visit([d.r, d.c]); tone(200, 0, 0.15); tone(150, 0.15, 0.2);
-    const a = addr(d.r, d.c), v = (x) => (x === null ? 'empty' : typeof x === 'string' ? `"${x}"` : show(x));
-    return say(d.what === 'look' ? `The colour of ${a} is not right yet.` : `${a} is ${v(d.got)}, but it should be ${v(d.want)}.`, 'bad');
+    tab = book.sheets.findIndex((x) => x.name === d.sheet);
+    drawSheet({ [`${d.r},${d.c},${d.sheet}`]: 'miss' }); visit([d.r, d.c, d.sheet]); tone(200, 0, 0.15); tone(150, 0.15, 0.2);
+    const a = place(d.r, d.c, d.sheet), v = (x) => (x === null ? 'empty' : typeof x === 'string' ? `"${x}"` : show(x));
+    return say(d.what !== 'value' ? `The ${d.what} of ${a} is not right yet.` : `${a} is ${v(d.got)}, but it should be ${v(d.want)}.`, 'bad');
   }
   if (lv.other) {
     const t = runAll(src, lv.other);
-    if (t.error || diff(t.sheet, runAll(source(lv), lv.other).sheet)) return say('It works here, but I tried a different sheet and it went wrong. Let the code read the cells.', 'bad');
+    if (t.error || diff(t.book, runAll(source(lv), lv.other).book)) return say(`It works here, but I tried different data and it went wrong. ${t.error ? t.error.message : 'Let the code read the cells.'}`, 'bad');
   }
+  if (lv.write) return win(helped ? 1 : tries <= 4 ? 3 : 2);
   win(tries === 1 ? 3 : tries <= (lv.bug ? 2 : 3) ? (lv.bug ? 3 : 2) : 1);
 }
 const starRow = (n) => [0, 1, 2].map((k) => `<svg style="color:${k < n ? '#e2a500' : '#a49e94'}" aria-hidden="true"><use href="#star"/></svg>`).join('');
@@ -284,7 +315,7 @@ function win(n) {
   solved = 'again'; s.best[s.level] = Math.max(s.best[s.level] || 0, n); store(); drawDock();
   [523, 659, 784].forEach((f, i) => tone(f, i * 0.08, 0.14));
   say(right ? 'It works!' : `It was ${lv.answer}.`, right ? 'good' : '');
-  $('wonT').textContent = right ? (last ? 'You wrote a real macro' : 'It works') : `Not quite. It was ${lv.answer}`;
+  $('wonT').textContent = right ? (lv.end || 'It works') : `Not quite. It was ${lv.answer}`;
   $('wonS').innerHTML = starRow(n); $('wonS').setAttribute('role', 'img'); $('wonS').setAttribute('aria-label', `${n} of 3 stars`);
   $('wonP').textContent = lv.learn;
   $('next').textContent = last ? 'Free play' : 'Next'; $('copy').textContent = 'Copy code';
@@ -295,11 +326,13 @@ function win(n) {
 $('go').onclick = go; $('step').onclick = step;
 $('reset').onclick = () => {
   if (job) { stop(); wipe(); drawDock(); return say(lv.say); }
-  if (!lv.code) { s.play = PLAY.code; $('text').value = s.play; } else delete s.drafts[s.level];
+  if (!lv.code) { s.play = s.mine ?? PLAY.code; delete s.mine; $('text').value = s.play; } else delete s.drafts[s.level];
   load(s.level);
 };
+$('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = +b.dataset.tab; drawSheet(job?.shown || {}); $('wrap').scrollTop = 0; } };
 $('type').onclick = () => {
-  if (typing) { if (!lv.code) s.play = $('text').value; else s.drafts[s.level] = $('text').value; typing = false; } else { $('text').value = lv.code ? s.drafts[s.level] ?? source(lv, fills) : s.play; typing = true; if (lv.code) say('Now you type. Replace each ___ with code. Capital letters do not matter.'); }
+  if (typing) { if (!lv.code) s.play = $('text').value; else s.drafts[s.level] = $('text').value; typing = false; } else { $('text').value = lv.code ? s.drafts[s.level] ?? lv.start ?? source(lv, fills) : s.play; typing = true; if (lv.write) say(lv.say); else if (lv.code) say('Now you type. Replace each ___ with code. Capital letters do not matter.'); }
+  if (lv.write && !typing) { helped = true; say('Here is one way. Tap a line to see what it means, then go back and try it yourself.'); }
   store(); wipe(); drawDock();
 };
 $('text').oninput = () => { if (lv.code) s.drafts[s.level] = $('text').value; else s.play = $('text').value; store(); };
@@ -316,28 +349,50 @@ $('code').onclick = (e) => {
 };
 $('chips').onclick = (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.snip) {
+    const t = $('text'), x = SNIPS[b.dataset.snip];
+    t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); t.focus(); return;
+  }
   if (b.dataset.ask) { lv.guess = b.dataset.ask; if (start(true)) { follow(); say(`You said ${lv.guess}. Let’s see...`, 'busy'); loop(); } return; }
   if (slot == null) return;
   fills[slot] = pool[b.dataset.chip]; tone(520);
   const open = fills.indexOf(null); if (open >= 0) slot = open;
-  sheet = new Sheet(lv.grid); drawSheet(); drawCode(); drawDock();
+  book = new Book(lv.grid); drawSheet(); drawCode(); drawDock();
   if (open < 0) say('Ready. Tap Run to see what happens, or Step to go line by line.');
 };
 $('menu').onclick = () => {
-  const top = Math.max(-1, ...Object.keys(s.best).map(Number)) + 2;
-  $('list').innerHTML = LEVELS.map((l, i) => `<button data-level="${i}" ${i <= Math.max(top, s.level === FREE ? 0 : s.level) ? '' : 'disabled'}><span>${i + 1}. ${esc(l.title)}</span>${s.best[i] ? `<div class="stars" role="img" aria-label="${s.best[i]} stars">${starRow(s.best[i])}</div>` : ''}</button>`).join('') + `<button data-level="${FREE}"><span>Free play</span></button>`;
+  const next = LEVELS.findIndex((_, i) => !s.best[i]);
+  $('list').innerHTML = CHAPTERS.map((c, n) => {
+    const to = CHAPTERS[n + 1]?.from ?? LEVELS.length, part = LEVELS.slice(c.from, to);
+    return `<h3><span>${esc(c.name)}</span>${part.filter((_, k) => s.best[c.from + k]).length} of ${part.length}</h3>` + part.map((l, k) => { const i = c.from + k; return `<button data-level="${i}" class="${i === next ? 'here' : ''}"><span>${i + 1}. ${esc(l.title)}${i === next ? ' (next)' : ''}</span>${s.best[i] ? `<div class="stars" role="img" aria-label="${s.best[i]} stars">${starRow(s.best[i])}</div>` : ''}</button>`; }).join('');
+  }).join('');
   $('pick').showModal();
 };
-$('list').onclick = (e) => { const b = e.target.closest('[data-level]'); if (b && !b.disabled) { $('pick').close(); load(+b.dataset.level); } };
+$('list').onclick = (e) => { const b = e.target.closest('[data-level]'); if (b) { $('pick').close(); load(+b.dataset.level); } };
+$('free').onclick = () => { $('pick').close(); load(FREE); };
+const copyFrom = (b, text) => navigator.clipboard.writeText(text).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Could not copy'; });
+$('box').onclick = () => {
+  $('recipes').innerHTML = TOOLS.map((t, i) => `<article><h3>${esc(t.name)}</h3><p>${esc(t.about)}</p><pre tabindex="0">${t.code.split('\n').map(paint).join('\n')}</pre><div class="row"><button data-copy="${i}">Copy code</button><button data-try="${i}">Try it</button></div></article>`).join('') + `<article><h3>Before you run a macro at work</h3><ul>${HABITS.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></article>`;
+  $('pick').close(); $('tools').showModal(); $('tools').scrollTop = 0;
+};
+$('recipes').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.copy) return copyFrom(b, TOOLS[b.dataset.copy].code);
+  // Keep the player's own macro. Reset brings it back.
+  if (s.play !== PLAY.code && !TOOLS.some((t) => t.code === s.play)) s.mine = s.play;
+  s.play = TOOLS[b.dataset.try].code; $('tools').close(); load(FREE); say(`${TOOLS[b.dataset.try].name}: tap Run or Step.${s.mine ? ' Reset brings back your own macro.' : ''}`);
+};
+$('toolsX').onclick = () => $('tools').close();
 $('close').onclick = () => $('pick').close();
 $('look').onclick = () => $('won').close();
-$('next').onclick = () => { $('won').close(); load(s.level + 1); };
+$('next').onclick = () => { $('won').close(); load(s.level + 1 < LEVELS.length ? s.level + 1 : FREE); };
+$('chips').addEventListener('pointerdown', (e) => { if (e.target.closest('[data-snip]')) e.preventDefault(); });
 $('copy').onclick = () => navigator.clipboard.writeText(program()).then(() => { $('copy').textContent = 'Copied'; }, () => { $('copy').textContent = 'Could not copy'; });
 const soundLabel = () => $('sound').setAttribute('aria-pressed', s.sound);
 $('sound').onclick = () => { s.sound = !s.sound; soundLabel(); tone(440); store(); };
 
 soundLabel();
-load(Math.min(s.level, FREE));
+load(s.level);
 </script>
 </body>
 </html>
