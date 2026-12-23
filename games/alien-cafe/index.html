@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alien Café</title>
+<meta name="claude:search" content="A mobile puzzle game about running a café for aliens. Read orders in an unknown symbol language, cook a plate, watch the customer's face, and work out what each word means. Each of seven days ends with a silent customer who orders by pattern. A logic, pattern and language-decoding brain game with cartoon aliens.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--wall:#0f6b70;--red:#e2452f;--dark:#8f2320;--cream:#fff4dc;--ink:#33161d;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--wall) 50%,var(--red) 50%);color:var(--cream);font:500 17px/1.4 Figtree,Verdana,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+main{height:100%;display:flex;flex-direction:column}
+.in{width:100%;max-width:560px;margin:0 auto;padding-inline:14px}
+h1,h2{font:400 27px/1 "Lilita One",Impact,sans-serif;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg{display:block}
+[hidden]{display:none!important}
+
+#room{flex:1;min-height:0;position:relative;background:var(--wall);display:flex;flex-direction:column}
+#win{position:absolute;inset:92px 0 0;width:100%;height:calc(100% - 92px)}
+header{display:flex;align-items:center;gap:8px;padding-block:8px;position:relative}
+header h1{flex:1;white-space:nowrap}
+header button{min-height:44px;min-width:44px;border-radius:14px;background:#0a4d52;font-weight:700;padding-inline:12px}
+#sound svg{width:22px;height:22px;margin:auto}
+#sound[aria-pressed=false] .on,#sound[aria-pressed=true] .off{display:none}
+#bar{display:flex;justify-content:space-between;align-items:center;position:relative;font-weight:700;font-size:15px}
+#seats{display:flex;gap:6px}
+#seats i{width:14px;height:14px;border-radius:50%;background:#0a4d52}
+#seats i.now{outline:3px solid var(--cream)}
+#seats i.c3{background:var(--sun)}#seats i.c2{background:#f2a65a}#seats i.c1{background:#e98a80}#seats i.c0{background:#33161d}
+#talk{position:relative;margin-top:8px}
+#bubble{background:var(--cream);color:var(--ink);border-radius:26px;padding:10px 12px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:84px;align-items:center}
+#talk::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);border:14px solid transparent;border-top:18px solid var(--cream);translate:-50% 0}
+.word{width:54px;text-align:center;border-radius:14px;padding:3px 0}
+.word .g{width:40px;height:40px;margin:auto}
+.word .m{height:26px;margin-top:2px;border-radius:9px;background:#f0dfbd;display:grid;place-items:center;font-weight:700;font-size:15px;color:#7b5a50}
+.word .m svg{width:24px;height:24px}
+.g{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#bubble.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px;min-height:0}
+#bubble.wall>*{background:#f0dfbd;border-radius:12px;height:clamp(54px,10vh,76px);display:grid;place-items:center;font:400 28px/1 "Lilita One",Impact,sans-serif}
+#bubble.wall svg{width:100%;height:clamp(50px,9.4vh,72px)}
+#bubble.wall .q{background:var(--sun)}
+#mid{flex:1;min-height:0;position:relative}
+#alien{position:absolute;inset:16px 0 0;width:100%;height:calc(100% - 16px)}
+#past{position:absolute;left:14px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:1}
+#past div{background:var(--cream);border-radius:12px;padding:3px 6px 5px;width:66px}
+#past svg{width:54px;height:42px}
+.pips{display:flex;gap:4px;justify-content:center}
+.pips i{width:10px;height:10px;border-radius:50%;background:#d9c4a4}
+.pips i.y{background:#1f9c6b}
+
+#counter{background:var(--red);border-top:12px solid var(--cream);box-shadow:inset 0 9px 0 var(--dark);padding:18px 0 14px}
+#top{display:flex;align-items:center;gap:12px}
+#plate{width:126px;height:84px;flex:none}
+#say{flex:1;margin:0;font-size:16px;line-height:1.3;text-wrap:balance}
+.go{background:var(--sun);color:var(--ink);font:400 24px/1 "Lilita One",Impact,sans-serif;border-radius:18px;padding:0 20px;min-height:56px}
+.go:disabled{opacity:.45}
+.opts{display:flex;gap:8px;margin-top:8px}
+.opts button{flex:1;height:52px;border-radius:15px;background:#bb3024;display:grid;place-items:center;font:400 24px/1 "Lilita One",Impact,sans-serif}
+.opts button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.opts svg{width:52px;height:46px}
+
+dialog{border:0;border-radius:28px;background:var(--cream);color:var(--ink);padding:24px 18px;width:min(420px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;text-align:center}
+dialog::backdrop{background:#33161dcc}
+dialog p{margin:8px 0 14px}
+dialog h2{font-size:32px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.small{min-height:56px;border-radius:18px;background:#f0dfbd;font-weight:700;padding:0 16px}
+.stars{display:flex;justify-content:center;gap:6px}.stars svg{width:50px;height:50px}
+#words{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;justify-items:center}
+#means{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#means button{height:58px;border-radius:14px;background:#f0dfbd;display:grid;place-items:center;font-weight:700;font-size:15px}
+#means svg{width:46px;height:42px}
+#ask{width:70px;height:70px;margin:0 auto}
+@media(max-height:620px){.opts button{height:46px}#plate{height:66px;width:104px}#counter{padding:14px 0 8px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Foods: currentColor is the sauce. -->
+  <symbol id="f0" viewBox="0 0 60 50"><path d="M4 38Q4 8 30 8T56 38Q56 46 46 46H14Q4 46 4 38Z" fill="#fff"/><path d="M40 10Q56 16 56 38Q56 46 46 46H36Q50 34 40 10Z" fill="#e6d3e2"/><path d="M12 24Q16 9 30 9T48 24Q46 32 41 26Q37 38 32 28Q26 36 23 27Q15 34 12 24Z" fill="currentColor"/></symbol>
+  <symbol id="f1" viewBox="0 0 60 50"><path d="M42 26L58 12Q54 26 58 42Z" fill="#7f8fc9"/><path d="M2 28Q12 10 28 10T50 27Q42 44 26 44T2 28Z" fill="#aab8ea"/><path d="M2 28Q12 44 26 44T50 27Q40 36 26 36T2 28Z" fill="#dfe5fb"/><path d="M17 15Q22 9 30 10T46 21Q44 30 38 25Q34 36 29 26Q22 32 17 15Z" fill="currentColor"/><circle cx="11" cy="26" r="3" fill="#33161d"/></symbol>
+  <symbol id="f2" viewBox="0 0 60 50"><path d="M4 30H56Q54 48 38 48H22Q6 48 4 30Z" fill="#8a4a35"/><path d="M42 30H56Q54 48 38 48H32Q42 42 42 30Z" fill="#6c3427"/><path d="M6 30Q6 14 14 20Q16 8 24 16Q32 6 38 16Q48 10 48 21Q56 20 54 30Z" fill="#f3c777"/><path d="M13 30Q14 20 21 27Q25 14 31 26Q38 15 47 30" fill="none" stroke="#cf9440" stroke-width="3" stroke-linecap="round"/><path d="M15 19Q22 6 32 9T47 21Q44 30 38 23Q34 32 29 24Q22 30 15 19Z" fill="currentColor"/></symbol>
+  <symbol id="f3" viewBox="0 0 60 50"><path d="M30 2Q50 12 50 32Q48 48 30 48T10 32Q10 12 30 2Z" fill="#c9a4e6"/><path d="M36 6Q50 16 50 32Q48 48 30 48Q46 34 36 6Z" fill="#a679cc"/><circle cx="21" cy="38" r="4" fill="#8456ad"/><circle cx="36" cy="40" r="3" fill="#8456ad"/><path d="M14 22Q18 8 30 3Q42 9 46 22Q43 31 38 24Q34 35 29 26Q22 33 14 22Z" fill="currentColor"/></symbol>
+  <!-- Sauce marks, so colour is never the only clue. -->
+  <symbol id="c0" viewBox="0 0 20 20"><path d="M10 2Q17 10 15 14Q10 21 5 14Q3 10 10 2Z" fill="#fff"/></symbol>
+  <symbol id="c1" viewBox="0 0 20 20"><path d="M10 1l2.6 6 6.4.5-5 4.200 1.600 6.300L10 14.600 4.400 18 6 11.700 1 7.500 7.400 7Z" fill="#33161d"/></symbol>
+  <symbol id="c2" viewBox="0 0 20 20"><path d="M2 8q4-6 8 0t8 0M2 15q4-6 8 0t8 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="c3" viewBox="0 0 20 20"><path d="M10 2v16M2 10h16" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/></symbol>
+  <symbol id="star" viewBox="0 0 40 40"><path d="M20 3l5 11 12 1.500-9 8.500 2.500 12L20 30 9.500 36 12 24 3 15.500 15 14Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+</svg>
+
+<main>
+  <section id="room">
+    <svg id="win" viewBox="0 0 560 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <circle cx="280" cy="250" r="196" fill="#0a4d52"/>
+      <clipPath id="port"><circle cx="280" cy="250" r="178"/></clipPath>
+      <g clip-path="url(#port)"><rect x="90" y="60" width="380" height="380" fill="#ff9d8a"/><circle cx="376" cy="170" r="54" fill="#ffe0a3"/><ellipse cx="376" cy="172" rx="86" ry="13" fill="none" stroke="#fff4dc" stroke-width="7" transform="rotate(-18 376 172)"/>
+      <path d="M90 300Q160 220 230 290T370 270T480 290V430H90Z" fill="#e8687a"/><path d="M90 350Q190 290 290 345T480 330V430H90Z" fill="#b8415f"/><circle cx="170" cy="150" r="5" fill="#fff4dc"/><circle cx="220" cy="110" r="3.500" fill="#fff4dc"/><circle cx="140" cy="210" r="3.500" fill="#fff4dc"/></g>
+    </svg>
+    <header class="in"><h1>Alien Café</h1>
+      <button id="book">Notebook</button>
+      <button id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" stroke-linejoin="round"/><path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+    </header>
+    <div id="bar" class="in"><span id="day"></span><span id="seats" role="img"></span><span id="coins"></span></div>
+    <div class="in"><div id="talk"><div id="bubble"></div></div></div>
+    <div id="mid" class="in"><div id="past" aria-label="Plates you tried"></div><svg id="alien" viewBox="0 0 200 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></div>
+  </section>
+  <section id="counter"><div class="in">
+    <div id="top"><svg id="plate" viewBox="0 0 120 80" role="img"></svg><p id="say" aria-live="polite"></p><button id="go" class="go">Serve</button></div>
+    <div id="food" class="opts" role="group" aria-label="Food"></div>
+    <div id="color" class="opts" role="group" aria-label="Sauce"></div>
+    <div id="count" class="opts" role="group" aria-label="How many"></div>
+  </div></section>
+</main>
+
+<dialog id="notes" aria-labelledby="notesT"><h2 id="notesT">Notebook</h2><p>Tap a word to write what you think it means.</p><div id="words"></div><div class="row"><button class="small" id="notesX">Close</button></div></dialog>
+<dialog id="mean" aria-labelledby="meanT"><svg id="ask" class="g" viewBox="0 0 40 40"></svg><h2 id="meanT">Your guess?</h2><p>Only you see this. It may be wrong.</p><div id="means"></div><div class="row"><button class="small" id="meanX">Close</button></div></dialog>
+<dialog id="done" aria-labelledby="doneT"><h2 id="doneT"></h2><p id="doneP"></p><div class="stars" id="doneS"></div><div class="row"><button class="small" id="again">Replay day</button><button class="small" id="copy" hidden>Copy result</button><button class="go" id="next">Next day</button></div></dialog>
+
+<script type="module">
+import { DAYS, TALKERS, planet, menu, parts, customer, judge, wanted, coins, rating, rng } from './engine.js';
+
+const $ = (id) => document.getElementById(id);
+const SAUCE = ['#e2452f', '#ffc21f', '#2f6fd0', '#2f9e55'];
+const FOOD = ['Bun', 'Fish', 'Noodles', 'Egg'], COLOR = ['Red', 'Yellow', 'Blue', 'Green'];
+const GLYPH = ['M8 32V12Q8 6 20 6T32 14Q32 22 20 22', 'M20 6V34M8 14Q20 26 32 14', 'M8 8H32L8 32H32', 'M20 20m-13 0a13 13 0 1 0 26 0a13 13 0 1 0-26 0M20 20v.1', 'M7 30Q7 8 20 8T33 30M20 18V33', 'M6 20H34M13 8V32M27 8V32', 'M8 10Q20 2 20 20T32 30M30 8v.1M10 32v.1', 'M20 5L34 32H6ZM20 20v.1', 'M8 8Q32 8 32 20T8 32M8 20H18', 'M6 12Q13 4 20 12T34 12M6 28Q13 20 20 28T34 28', 'M12 34V8L28 34V8', 'M32 10Q8 2 8 20T32 30V20H22', 'M8 20Q20 2 32 20Q20 38 8 20M20 20v.1', 'M10 6V34H30M22 6V22'];
+const NOTE = [262, 294, 330, 349, 392, 440, 494, 523, 587, 659, 698, 784, 880, 988];
+const KEY = 'alien-cafe';
+
+const fresh = () => ({ seed: 1 + Math.floor(Math.random() * 1e6), day: 0, i: 0, score: [], tried: [], last: null, best: [], guess: {}, met: [], sound: true });
+let s = fresh();
+try { s = { ...s, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+let p, o, dish = { food: null, color: null, count: 1 }, busy = false, asking = null;
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+
+/* drawing */
+const mark = (g) => `<svg class="g" viewBox="0 0 40 40" aria-hidden="true"><path d="${GLYPH[g]}"/></svg>`;
+function dishArt(d, plate = true) {
+  const n = d.food == null ? 0 : d.count, at = [[], [[60, 38, 1.1]], [[40, 40, 0.85], [80, 40, 0.85]], [[60, 27, 0.72], [34, 47, 0.72], [86, 47, 0.72]]][n];
+  return (plate ? '<ellipse cx="60" cy="62" rx="56" ry="15" fill="#c9b18d"/><ellipse cx="60" cy="58" rx="56" ry="15" fill="#fffdf6"/><ellipse cx="60" cy="58" rx="40" ry="9" fill="#efe2c8"/>' : '')
+    + at.map(([x, y, k]) => `<g transform="translate(${x - 30 * k} ${y - 25 * k}) scale(${k})" style="color:${d.color == null ? 'transparent' : SAUCE[d.color]}"><use href="#f${d.food}" width="60" height="50"/>${d.color == null ? '' : `<use href="#c${d.color}" x="24" y="${d.food === 3 ? 9 : 11}" width="13" height="13"/>`}</g>`).join('');
+}
+const dishSvg = (d) => `<svg viewBox="0 0 120 80" aria-hidden="true">${dishArt(d)}</svg>`;
+const describe = (d) => [d.count > 1 ? d.count : '', d.color == null ? '' : COLOR[d.color], d.food == null ? 'nothing' : FOOD[d.food]].filter(Boolean).join(' ').toLowerCase();
+function meaning(m) {
+  if (m == null) return '?';
+  if (m[0] === 'f') return `<svg viewBox="0 0 60 50" style="color:transparent"><use href="#${m}"/></svg>`;
+  if (m[0] === 'c') return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${SAUCE[m[1]]}"/><use href="#${m}" x="5" y="5" width="14" height="14"/></svg>`;
+  return m;
+}
+const meanName = (m) => (m == null ? 'no guess' : m[0] === 'f' ? FOOD[m[1]] : m[0] === 'c' ? COLOR[m[1]] : m);
+const wordBtn = (g) => `<button class="word" data-g="${g}" aria-label="Word ${g + 1}, ${meanName(s.guess[g])}">${mark(g)}<span class="m">${meaning(s.guess[g])}</span></button>`;
+
+const LOOKS = [['#ffcf4a', '#e39a1c'], ['#7fd1c7', '#45a199'], ['#f58fb0', '#cf5b86'], ['#b9d85a', '#86a92c'], ['#c4a3f0', '#9270c9'], ['#ff9a5c', '#d96a2d']];
+function alienArt(mood) {
+  if (o.silent) {
+    const eye = mood === 'happy' ? 'M78 92q8-9 16 0M106 92q8-9 16 0' : mood === 'sad' ? 'M78 88l16 6M122 88l-16 6' : 'M78 92h16M106 92h16';
+    return `<path d="M44 180Q40 58 100 58T156 180Z" fill="#33161d"/><path d="M120 62Q160 80 156 180H128Q142 110 120 62Z" fill="#1f0b11"/><path d="M62 112Q56 74 100 74T138 112Q138 126 100 126T62 112Z" fill="#fff4dc"/><path d="${eye}" fill="none" stroke="#33161d" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="100" cy="62" rx="62" ry="11" fill="#e2452f"/><path d="M66 60Q66 18 100 18T134 60Q100 70 66 60Z" fill="#e2452f"/><path d="M66 52Q100 64 134 52V60Q100 70 66 60Z" fill="#8f2320"/><path d="M58 150Q100 168 142 150" fill="none" stroke="#e2452f" stroke-width="12" stroke-linecap="round"/>`;
+  }
+  const r = rng(s.seed * 7 + s.day * 31 + s.i), pick = (n) => Math.floor(r() * n);
+  const [c, d] = LOOKS[(s.seed + s.day * 5 + s.i) % 6], shape = pick(3), eyes = 1 + pick(3), top = pick(3);
+  const body = ['M36 180Q30 40 100 40T164 180Z', 'M30 180Q24 120 52 104Q38 40 100 40T148 104Q176 120 170 180Z', 'M52 180Q48 34 100 34T148 180Z'][shape];
+  const shade = ['M118 42Q168 62 164 180H132Q150 100 118 42Z', 'M118 42Q158 58 148 104Q176 120 170 180H138Q146 100 118 42Z', 'M114 36Q152 60 148 180H124Q136 100 114 36Z'][shape];
+  const horn = [`<path d="M78 48Q70 18 56 16M122 48Q130 18 144 16" fill="none" stroke="${d}" stroke-width="7" stroke-linecap="round"/><circle cx="55" cy="16" r="9" fill="#e2452f"/><circle cx="145" cy="16" r="9" fill="#e2452f"/>`, `<path d="M62 62Q34 40 44 14Q66 26 82 48ZM138 62Q166 40 156 14Q134 26 118 48Z" fill="${d}"/>`, `<path d="M76 46Q78 14 90 34Q100 2 110 34Q122 14 124 46Z" fill="${d}"/>`][top];
+  const ex = [[100], [80, 120], [70, 100, 130]][eyes - 1], R = [22, 16, 13][eyes - 1];
+  const look = mood === 'idle' ? 0 : mood === 'sad' ? 4 : 0;
+  const eye = ex.map((x) => mood === 'happy' ? `<path d="M${x - R * 0.7} 88q${R * 0.7} ${-R} ${R * 1.4} 0" fill="none" stroke="#33161d" stroke-width="6" stroke-linecap="round"/>` : `<circle cx="${x}" cy="82" r="${R}" fill="#fff"/><circle cx="${x}" cy="${84 + look}" r="${R * 0.5}" fill="#33161d"/><circle cx="${x + R * 0.18}" cy="${80 + look}" r="${R * 0.16}" fill="#fff"/>`).join('');
+  const mouth = { idle: '<ellipse cx="100" cy="122" rx="9" ry="6" fill="#33161d"/>', happy: '<path d="M76 112H124Q122 140 100 140T76 112Z" fill="#33161d"/><path d="M86 132Q100 122 114 132Q108 140 100 140T86 132Z" fill="#e2452f"/>', near: '<path d="M84 120q8-8 16 0t16 0" fill="none" stroke="#33161d" stroke-width="6" stroke-linecap="round"/>', sad: '<path d="M82 130Q100 108 118 130" fill="none" stroke="#33161d" stroke-width="6" stroke-linecap="round"/>' }[mood];
+  return `${horn}<path d="${body}" fill="${c}"/><path d="${shade}" fill="${d}"/>${eye}${mouth}<circle cx="60" cy="150" r="7" fill="${d}"/><circle cx="76" cy="164" r="5" fill="${d}"/>`;
+}
+const face = (mood) => { $('alien').innerHTML = alienArt(mood); };
+
+/* sound */
+let ac;
+function tone(f, at = 0, t = 0.13, type = 'triangle') {
+  if (!s.sound) return;
+  try {
+    ac ??= new AudioContext();
+    if (ac.state !== 'running' && !navigator.userActivation?.hasBeenActive) return;
+    const a = ac.createOscillator(), v = ac.createGain(), n = ac.currentTime + at;
+    a.type = type; a.frequency.setValueAtTime(f, n); a.frequency.linearRampToValueAtTime(f * 1.12, n + t);
+    v.gain.setValueAtTime(0.1, n); v.gain.exponentialRampToValueAtTime(0.001, n + t);
+    a.connect(v).connect(ac.destination); a.start(n); a.stop(n + t);
+  } catch {}
+}
+const speak = () => o.words.forEach((w, k) => tone(NOTE[p.glyph[w]], k * 0.16));
+
+/* screen */
+const say = (t) => { $('say').textContent = t; };
+const sum = (a) => a.reduce((x, y) => x + (y || 0), 0);
+function drawBubble() {
+  const b = $('bubble');
+  b.className = o.silent ? 'wall' : '';
+  b.innerHTML = o.silent ? o.past.map((d) => `<div role="img" aria-label="${describe(d)}">${dishSvg(d)}</div>`).join('') + '<div class="q" aria-label="What comes next?">?</div>' : o.words.map((w) => wordBtn(p.glyph[w])).join('');
+}
+function drawBar() {
+  $('day').textContent = DAYS[s.day];
+  $('coins').textContent = `${sum(s.score)} coins`;
+  $('seats').innerHTML = Array.from({ length: TALKERS + 1 }, (_, k) => `<i class="${s.score[k] != null ? 'c' + s.score[k] : k === s.i ? 'now' : ''}"></i>`).join('');
+  $('seats').setAttribute('aria-label', `Customer ${Math.min(s.i + 1, TALKERS + 1)} of ${TALKERS + 1}`);
+}
+function drawPast() {
+  $('past').innerHTML = s.tried.map((d) => { const r = judge(o, d, s.last, s.day); return `<div role="img" aria-label="${describe(d)}: ${r.right} of ${r.of} right">${dishSvg(d)}<span class="pips">${Array.from({ length: r.of }, (_, k) => `<i class="${k < r.right ? 'y' : ''}"></i>`).join('')}</span></div>`; }).join('');
+}
+function drawCook() {
+  const m = menu(p, s.day);
+  const btn = (key, v, label, art) => `<button data-k="${key}" data-v="${v}" id="${key}${v}" aria-label="${label}" aria-pressed="${dish[key] === v}">${art}</button>`;
+  $('food').innerHTML = m.food.map((v) => btn('food', v, FOOD[v], `<svg viewBox="0 0 60 50" style="color:transparent"><use href="#f${v}"/></svg>`)).join('');
+  $('color').innerHTML = m.color.map((v) => btn('color', v, COLOR[v] + ' sauce', `<svg viewBox="0 0 60 50"><path d="M6 26Q8 6 28 8T54 22Q56 40 42 38Q34 50 26 40Q8 46 6 26Z" fill="${SAUCE[v]}" stroke="#fff4dc" stroke-width="3"/><use href="#c${v}" x="20" y="14" width="19" height="19"/></svg>`)).join('');
+  $('count').innerHTML = m.count.map((v) => btn('count', v, String(v), v)).join('');
+  for (const k of ['color', 'count']) $(k).hidden = !m[k].length;
+  $('plate').innerHTML = dishArt(dish);
+  $('plate').setAttribute('aria-label', `Your plate: ${describe(dish)}`);
+  $('go').disabled = busy || dish.food == null || (m.color.length > 0 && dish.color == null);
+}
+const TIPS = [
+  { 0: 'Nobody here speaks your language. Guess, serve, and watch the face.', 1: 'Tap a word in the bubble to note what you think it means.' },
+  { 0: 'Sauce arrives today, and new words with it.' },
+  { 0: 'Two orders in one? Listen for what repeats.' },
+  { 0: 'A new food and a new sauce on the menu.' },
+  { 0: 'Someone is being picky today.' },
+  { 1: 'Do you remember the last plate?' },
+  { 0: 'The busiest day of the week.' },
+];
+function seat() {
+  p = planet(s.seed);
+  o = customer(p, s.day, s.i, s.last);
+  busy = false;
+  dish = { food: null, color: null, count: 1 };
+  for (const w of o.words) if (!s.met.includes(p.glyph[w])) s.met.push(p.glyph[w]);
+  drawBar(); drawBubble(); drawPast(); drawCook(); face('idle');
+  say(o.silent ? 'No words, only a pattern. What comes next?' : TIPS[s.day][s.i] || 'What would they like?');
+  store(); speak();
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function serve() {
+  if (busy) return;
+  busy = true;
+  const d = { ...dish }, r = judge(o, d, s.last, s.day);
+  const n = s.tried.push(d);
+  let after = null;
+  if (r.done) {
+    after = d; face('happy'); say(n === 1 ? 'Perfect! First try.' : 'Yes! That is it.');
+    [523, 659, 784].forEach((f, k) => tone(f, k * 0.09, 0.2));
+  } else {
+    face(r.right ? 'near' : 'sad'); tone(r.right ? 240 : 170, 0, 0.3, 'sawtooth');
+    if (n >= 3) { after = wanted(p, o, s.last, s.day); say('They wanted this. Take a good look.'); }
+    else say(r.of === 1 ? 'Not that. Try another.' : `${r.right} of ${r.of} right. ${r.right ? 'Which part is wrong?' : 'All of it is wrong.'}`);
+  }
+  if (!after) { busy = false; drawPast(); drawCook(); store(); return; }
+  s.score[s.i] = coins(n, r.done);
+  drawBar(); drawPast(); drawCook();
+  $('plate').innerHTML = dishArt(after);
+  // Save the next customer now, so closing the page here loses nothing.
+  s.last = after; s.tried = []; s.i++;
+  store();
+  await wait(r.done ? 1300 : 2800);
+  s.i > TALKERS ? endDay() : seat();
+}
+
+function endDay() {
+  const n = sum(s.score), last = s.day === DAYS.length - 1;
+  s.best[s.day] = Math.max(s.best[s.day] || 0, n); store();
+  const all = sum(s.best);
+  $('doneT').textContent = last ? (all >= 105 ? 'You speak alien' : all >= 75 ? 'Café regular' : 'Brave beginner') : `${DAYS[s.day]} is over`;
+  $('doneP').textContent = `You earned ${n} of ${(TALKERS + 1) * 3} coins today.${last ? ` That makes ${all} of ${DAYS.length * (TALKERS + 1) * 3} this week. The next planet has a new language.` : ''}`;
+  $('doneS').innerHTML = [0, 1, 2].map((k) => `<svg style="color:${k < rating(n) ? '#f5b81c' : '#e6d5b4'}" aria-hidden="true"><use href="#star"/></svg>`).join('');
+  $('next').textContent = last ? 'New planet' : 'Next day';
+  $('copy').hidden = !last; $('copy').textContent = 'Copy result';
+  if (!$('done').open) $('done').showModal();
+}
+const open = (day) => { Object.assign(s, { day, i: 0, score: [], tried: [], last: null }); $('done').close(); seat(); };
+$('done').addEventListener('cancel', (e) => e.preventDefault());
+$('again').onclick = () => open(s.day);
+$('next').onclick = () => {
+  if (s.day === DAYS.length - 1) { s = { ...fresh(), sound: s.sound }; $('done').close(); seat(); } else open(s.day + 1);
+};
+$('copy').onclick = () => navigator.clipboard.writeText(`Alien Café: ${$('doneT').textContent}, ${sum(s.best)} of ${DAYS.length * (TALKERS + 1) * 3} coins`).then(() => { $('copy').textContent = 'Copied'; }, () => { $('copy').textContent = 'Could not copy'; });
+
+/* notebook */
+const drawNotes = () => { $('words').innerHTML = [...s.met].map(wordBtn).join(''); };
+function ask(g) {
+  asking = g;
+  $('ask').innerHTML = `<path d="${GLYPH[g]}"/>`;
+  const m = menu(p, s.day);
+  const list = [...m.food.map((v) => 'f' + v), ...m.color.map((v) => 'c' + v), ...(s.day >= 4 ? ['not', 'same', 'more'] : [])];
+  $('means').innerHTML = list.map((v) => `<button data-m="${v}" aria-label="${meanName(v)}">${meaning(v)}</button>`).join('') + '<button data-m="">Clear</button>';
+  $('mean').showModal();
+}
+document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-g]'); if (b) { tone(NOTE[b.dataset.g]); ask(+b.dataset.g); } });
+$('means').onclick = (e) => {
+  const b = e.target.closest('[data-m]');
+  if (!b) return;
+  if (b.dataset.m) s.guess[asking] = b.dataset.m; else delete s.guess[asking];
+  $('mean').close(); drawBubble(); drawNotes(); store();
+};
+$('meanX').onclick = () => $('mean').close();
+$('book').onclick = () => { drawNotes(); $('notes').showModal(); };
+$('notesX').onclick = () => $('notes').close();
+
+document.querySelector('#counter').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-k]');
+  if (!b || busy) return;
+  dish[b.dataset.k] = +b.dataset.v; tone(330 + 40 * b.dataset.v, 0, 0.07);
+  const id = b.id; drawCook(); $(id).focus({ preventScroll: true });
+});
+$('go').onclick = serve;
+const soundLabel = () => $('sound').setAttribute('aria-pressed', s.sound);
+$('sound').onclick = () => { s.sound = !s.sound; soundLabel(); tone(440); store(); };
+
+soundLabel();
+if (s.i > TALKERS) { const i = s.i; s.i = TALKERS; p = planet(s.seed); o = customer(p, s.day, TALKERS, s.last); drawBar(); drawBubble(); drawCook(); face('happy'); s.i = i; endDay(); } else seat();
+</script>
+</body>
+</html>
