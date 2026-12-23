@@ -16,3 +16,6 @@ notes/.obsidian/cache
 videos/quantum_revised.mp4
 videos/quantum_revised_16x9.mp4
 videos/octopus_3_jantung.mp4
+__pycache__/
+video-src/little_stupid/voice.wav
+videos/little_stupid.mp4

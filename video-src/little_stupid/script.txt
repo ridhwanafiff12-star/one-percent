@@ -1,0 +1,48 @@
+# lines: text | pause after (s). S = scene break
+Have you ever wondered why someone can spend eight hours solving complicated problems, | .12
+attending serious meetings, | .12
+and making important decisions... | .45
+Only to go home, lie on their bed, | .15
+and spend the next two hours watching a random guy fall into a swimming pool? | .8
+Congratulations. | .6
+You might be witnessing one of the strangest behaviours of the human brain. | 1.0
+But here's the interesting part. | .35
+You're not necessarily becoming lazy. | .35
+Your brain might simply be exhausted. | .6
+Throughout the day, your mind constantly processes information, | .1
+controls emotions, | .12
+solves problems, | .12
+and makes decisions. | .45
+And although your brain doesn't have a battery indicator... | .4
+Mental fatigue is very real. | .9
+Psychologists call one related phenomenon decision fatigue. | .5
+The more decisions and mental demands you deal with, the harder it can become to maintain effective decision-making. | .45
+Think about it. | .35
+After spending eight hours deciding what to do, how to do it, and what to prioritise... | .35
+The last thing you want is another complicated decision. | .5
+So your brain looks for something simple. | .3
+Something predictable. | .3
+Something that doesn't require you to think too much. | .5
+And suddenly, watching a cat fight with a cucumber becomes the highlight of your evening. | 1.0
+But there's something even more interesting. | .35
+Your brain doesn't need to be productive every second. | .4
+It needs recovery. | .6
+Psychological detachment from work allows you to temporarily disconnect from work-related responsibilities. | .4
+Sometimes, simple entertainment helps you do exactly that. | .45
+You're not trying to understand the universe. | .4
+You're just trying to enjoy thirty seconds of someone making questionable life decisions. | 1.0
+However, there's a catch. | .4
+Resting and endlessly scrolling are not necessarily the same thing. | .5
+You might open YouTube to relax for ten minutes... | .4
+And somehow, three hours disappear. | .6
+The content keeps changing, but you keep watching. | .5
+What started as relaxation can eventually become a habit that leaves you feeling even more exhausted. | 1.1
+Perhaps this is something modern society has forgotten. | .45
+We spend our entire lives trying to become more productive, more intelligent, and more successful. | .4
+But we rarely give ourselves permission to simply exist without achieving something. | .8
+Remember... | .5
+You are a human being, not a machine. | .5
+Your worth isn't measured by how much you accomplish in a single day. | .8
+And sometimes... | .5
+The most intelligent thing you can do... | .6
+Is allow yourself to be a little stupid for a while. | .5
