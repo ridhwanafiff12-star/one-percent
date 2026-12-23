@@ -9,6 +9,9 @@ get() { git clone -q --depth 1 "https://github.com/$1.git" "$TMP/$2" 2>/dev/null
 get obra/superpowers sp && cp -r "$TMP"/sp/skills/* "$DEST"/
 get anthropics/skills an && cp -r "$TMP"/an/skills/frontend-design "$DEST"/
 get mattpocock/skills mp && cp -r "$TMP"/mp/skills/productivity/grill-me "$TMP"/mp/skills/productivity/grilling "$DEST"/
+# Third-party; pinned to a reviewed release.
+git clone -q --depth 1 -b v2.9.0 https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git "$TMP/ux" 2>/dev/null \
+  && cp -r "$TMP"/ux/.claude/skills/ui-ux-pro-max "$DEST"/
 get ridhwanafiff12-star/one-percent op && cp -r "$TMP"/op/.claude/skills/app-workflow "$DEST"/
 command -v semgrep >/dev/null || pip install -q semgrep >/dev/null 2>&1
 if ! command -v gitleaks >/dev/null; then
