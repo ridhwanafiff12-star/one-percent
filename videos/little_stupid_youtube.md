@@ -4,7 +4,7 @@ Files:
 - `little_stupid.mp4` (1080x1920, 2:40): the Short, for YouTube Shorts and TikTok (also Reels and Facebook). Original music only.
 - `little_stupid_cover.jpg` (1080x1920): the cover for both.
 
-**Look:** made in Blender. A tiny office worker walks through a vast, hazy desert full of giant things: a brain, a wall of doors, a phone as tall as a tower, a cat boxing a cucumber.
+**Look:** cyberpunk anime, made in Blender 3D. A tired office worker walks through a rainy neon city full of giant things: a brain, thousands of glowing doors, a phone as tall as a tower, a cat boxing a cucumber. The character, city and music are original.
 
 **Captions:** English, burned in, with key words in yellow.
 
@@ -27,7 +27,7 @@ Notes:
 
 When did you last do absolutely nothing?
 
-#Shorts #Psychology #Brain #DecisionFatigue #MentalHealth #Productivity #Blender3D
+#Shorts #Psychology #Brain #DecisionFatigue #MentalHealth #Productivity #Anime #Cyberpunk
 ```
 
 **Pinned comment**
@@ -44,7 +44,7 @@ Be honest: what's the most stupid video you watched this week? 🐈🥒
 
 **Caption**
 ```
-You're not lazy. Your brain is exhausted. 🧠 When did you last do absolutely nothing? #psychology #brain #burnout #decisionfatigue #fyp
+You're not lazy. Your brain is exhausted. 🧠 When did you last do absolutely nothing? #psychology #brain #burnout #anime #cyberpunk #fyp
 ```
 **Cover:** upload `little_stupid_cover.jpg`, or pick the cat and cucumber frame (about 1:15).
 

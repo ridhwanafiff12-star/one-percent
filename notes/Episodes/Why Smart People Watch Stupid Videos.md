@@ -4,14 +4,16 @@ Series: [[Home|Psychology shorts]]
 
 **Files** (`videos/`): little_stupid.mp4 (1080x1920, 2:40, git-ignored if large), little_stupid_cover.jpg
 **Posting kit:** `videos/little_stupid_youtube.md`
-**Source:** `video-src/little_stupid/`
+**Source:** `video-src/little_stupid_cyber/` (final cyberpunk version), `video-src/little_stupid/` (script, voice, and the first desert version)
 **Made:** 2026-12-23
 
 ## Notes
 - Script by the channel owner, spoken word for word. Six scenes, 36 shots.
-- Look: a real 3D desert in Blender (Cycles). Slow camera, thick haze, tiny figure against giant monuments. The world is original: no characters, creatures or designs from any film.
-- The tiny figure is the faceless mannequin from the What If series, in a long dark coat with a red tie.
-- Visual jokes: thumbs-up monument on "Congratulations", four stone slabs landing on the figure (information, emotions, problems, decisions), a cat boxing a cucumber, an office chair sliding down a dune, a belly flop at the end.
+- Look: cyberpunk anime in Blender 3D. Neon city at night, rain, wet streets, flat cel shading, ink outlines, glowing signs. The last scene turns to a warm sunrise.
+- The first version was a slow desert film look. The owner didn't like it and asked for cyberpunk anime.
+- Hero: original anime office worker with spiky dark hair, glowing earpieces, a dark jacket with cyan strips and a red tie. Drawn faces: tired, open, shocked, dizzy, smiling. No characters or designs from any game or film.
+- Characters move on twos (12 poses a second) and the camera moves on ones, like real anime.
+- Visual jokes: giant thumbs-up on "Congratulations", four neon crates landing on the hero (information, emotions, problems, decisions), a 1% battery skyscraper, a building-size cat boxing a cucumber, an office chair racing downhill, a belly flop at the end.
 - Voice: 55% Liam + 45% Onyx, speed 1.0.
-- Music: original slow drones, choir pads and big drums in D minor, turning to D major on the last line.
-- Render trick: turn off "emission sampling" on every material. The haze made each one a light source and added 2 seconds to every frame.
+- Music: original dark synthwave at 90 BPM in D minor, turning to D major on the last line.
+- Render tricks: no soft lights, so frames have no grain and need no denoiser. Hide everything except lights from diffuse rays, or neon makes speckles. Bake the cloud noise once. Draw ink lines, stars and rain after rendering.
