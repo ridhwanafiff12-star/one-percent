@@ -30,8 +30,35 @@ def lying(w,res=.010,face='open',loc=(0,0,.88),yaw=200):
     ph=w.add('ph',roundrect(.20,.105,.012,.012),p,mat=w.cel('pb',(.02,.02,.04))); sc=w.add('sc',roundrect(.186,.092,.008,.002),(0,-.0072,.006),mat=w.neon('scm',(.45,.85,1.0),3.2)); sc.parent=ph; ph.rotation_mode='QUATERNION'; ph.rotation_quaternion=(p-hd).to_track_quat('Y','Z')
     v,f=tiegeo(me['neck'],me['fw'],me['up'],(0,0),0,0,L=.42); t=w.tie(); setverts(t,v,f); t.location=loc; t.rotation_euler=o.rotation_euler; return o,sc
 def splash(w,x,y,t0,s=1,seed=1): return lib_splash(w,x,y,t0,s,seed)
-import importlib.util as _u
-_src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','little_stupid','shots.py')).read(); exec(_src[_src.index('def splash('):_src.index('# ================= SCENE 1')].replace('def splash(','def lib_splash('))
+def splash(w,x,y,t0,s=1,seed=1):
+    "anime water: smooth crown with curling tongues, round droplets, foam rings"
+    def wm(N):
+        g=N.new('ShaderNodeNewGeometry'); n=g.outputs['Normal']; f=N.m('SUBTRACT',1,N.m('ABSOLUTE',N.v('DOT_PRODUCT',n,g.outputs['Incoming']))); z=N.xyz(g.outputs['Position'])[2]; lit=N.sm(.02,.06,N.v('DOT_PRODUCT',n,tuple(w.sd))); c=N.mix(lit,(.060,.42,.80),(.22,.80,.98)); c=N.mix(N.sm(.60,.66,f),c,(.95,1.0,1.0)); return N.emit(c,1.05)
+    m=w.mat('splashm',wm); fo=w.neon('foamr',(.85,1,1),1.05); R=np.random.default_rng(seed); n=180; a=np.arange(n)*2*math.pi/n; ROW=14; cr=[w.add('crown',withm(bpy.data.meshes.new('c'),m)) for _ in range(2)]; pr=[]
+    for q,N_ in enumerate((9,7)):
+        ph=np.cumsum(R.uniform(.7,1.3,N_)); ph=ph/ph[-1]*2*math.pi; hh=R.uniform(.55,1.15,N_); wd=R.uniform(.13,.21,N_); d=np.abs((a[:,None]-ph[None]+math.pi)%(2*math.pi)-math.pi); pr.append(.30+(hh[None]*np.exp(-(d/wd[None])**2)).max(1))
+    b=ball(1,2); BV=np.zeros(len(b.vertices)*3); b.vertices.foreach_get('co',BV); BV=BV.reshape(-1,3); BF=np.array([list(p.vertices) for p in b.polygons]); nd=150; an=R.uniform(0,2*math.pi,nd); vh=R.uniform(.5,3.6,nd)*s; vz=R.uniform(2.5,8.6,nd)*s**.5; rr=(.022+.085*R.random(nd)**2.2)*s; dr=w.add('drops',withm(bpy.data.meshes.new('d'),m)); rg=w.add('rings',withm(bpy.data.meshes.new('r'),fo)); hide=octa(np.array([[0,0,-900.]]),[.001])
+    def sm(o): o.data.polygons.foreach_set('use_smooth',np.ones(len(o.data.polygons),bool)); o.data.update()
+    def f(t):
+        u=t-t0
+        for q,o in enumerate(cr):
+            T=(.95,.80)[q]
+            if 0<u<T:
+                k=u/T; H=(2.7,3.6)[q]*s*math.sin(math.pi*k**.72)*1.0; Rb=((.55,.25)[q]+(1.9,1.0)[q]*u)*s; V=[]
+                for j in range(ROW): v=j/(ROW-1); h=H*pr[q]*v*(1-.10*v); r=Rb*(1+.10*v+.42*v**3*pr[q]*(.5+k)); V.append(np.stack([x+r*np.cos(a),y+r*np.sin(a),-.17+h],1))
+                V=np.concatenate(V); F=[[j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i] for j in range(ROW-1) for i in range(n)]; setverts(o,V,np.array(F)); sm(o)
+            else: setverts(o,*hide)
+        if u>0:
+            p=np.stack([x+(.4*s+vh*u)*np.cos(an),y+(.4*s+vh*u)*np.sin(an),-.1+vz*u-4.9*u*u],1); k=p[:,2]>-.2; p,q=p[k],rr[k]
+            if len(p): V=(BV[None]*q[:,None,None]*np.array([1,1,1.15])+p[:,None]).reshape(-1,3); F=(BF[None]+np.arange(len(p))[:,None,None]*len(BV)).reshape(-1,BF.shape[1]); setverts(dr,V,F); sm(dr)
+            else: setverts(dr,*hide)
+            V,F=[],[]; c=0
+            for q in range(4):
+                r=(.5+2.6*(u-q*.17))*s
+                if u>q*.17: w_=.13*s*max(0,1-(u-q*.17)/1.5); wb=1+.05*np.sin(a*7+q*2+u*3); V+= [np.stack([x+(r+e)*wb*np.cos(a),y+(r+e)*wb*np.sin(a),0*a-.155],1) for e in(-w_,w_)]; F+=[[c+i,c+(i+1)%n,c+n+(i+1)%n,c+n+i] for i in range(n)]; c+=2*n
+            V=np.concatenate(V); V[:,0]=np.clip(V[:,0],-5.3,5.3); setverts(rg,V,np.array(F))
+        else: setverts(dr,*hide); setverts(rg,*hide)
+    return f
 def brainobj(w,loc,yaw,sc,glow=.22): return w.add('br',brainmesh(),loc,(0,0,rad(yaw)),sc,brainmat(w,glow))
 def catobj(w,loc,yaw,sc):
     st=w.cel('cat',(1.0,.40,.07),rim=.9,glow=.10); C=w.add('cat',cat('body'),loc,(0,0,rad(yaw)),sc,st); e=w.add('eyes',cat('eyes'),mat=w.neon('cate',GR,2.6)); e.parent=C; return C,[(w.add('paw',cat('paw'),(0,0,0),(0,0,0),sc,st),s) for s in(-1,1)]

@@ -68,7 +68,7 @@ def finish(f):
     if t>=L[46]['t1']+.30: al=min(1,(t-L[46]['t1']-.30)/.45)*fo; O.over(x,O.endcard(),float(al),int(round(14*(1-min(1,al)))))
     return np.clip(x+.5,0,255).astype(np.uint8)
 def enc(a,b,o):
-    p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{HT}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf','17','-maxrate','20M','-bufsize','30M','-threads','1','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',o],stdin=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{HT}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf','19','-maxrate','11M','-bufsize','22M','-threads','1','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',o],stdin=subprocess.PIPE)
     for f in range(a,b): p.stdin.write(finish(f).tobytes())
     p.stdin.close(); return p.wait()
 if __name__=='__main__':
