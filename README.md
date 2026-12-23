@@ -22,6 +22,4 @@ npm run serve     # http://localhost:8080
 
 When releasing a change, bump the version in `src/version.js`, `package.json` and `CACHE` in `sw.js` (a test enforces they match).
 
-## Macro Office (`games/macro-office/`)
-
-An installable game that teaches Excel VBA. After changing any file in it, run `node scripts/macro-office-app.mjs`; that refreshes the list in its `sw.js`, and installed copies update themselves (a test fails if you forget).
+`games/macro-office/` only sends visitors to the game's new address. The game lives in the `macro-office` repository.
