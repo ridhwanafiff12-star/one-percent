@@ -17,3 +17,8 @@ Series: [[Home|Psychology shorts]]
 - Voice: 55% Liam + 45% Onyx, speed 1.0.
 - Music: original dark synthwave at 90 BPM in D minor, turning to D major on the last line.
 - Render tricks: no soft lights, so frames have no grain and need no denoiser. Hide everything except lights from diffuse rays, or neon makes speckles. Bake the cloud noise once. Draw ink lines, stars and rain after rendering.
+
+## BM version
+- **Files:** little_stupid_bm.mp4 (2:51, git-ignored), little_stupid_bm_cover.jpg. **Kit:** `videos/little_stupid_bm_youtube.md`
+- Script: `video-src/little_stupid/script_bm.txt`. Voice: ElevenLabs Liam. BM captions, signs and end card.
+- Render with `LS_BM=1` and `LS_VOICE=<path to voice_bm.json>` set.

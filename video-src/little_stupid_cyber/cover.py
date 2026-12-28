@@ -14,9 +14,9 @@ if sys.argv[1]=='render':
     m.at(1); w.look((.02,-59.9,1.05),(.02,-57,1.98),42); w.s.render.resolution_percentage=int(sys.argv[2]) if len(sys.argv)>2 else 100; shoot(w,S+'ccover.png')
 else:
     im=Image.open(S+'ccover.png').convert('RGB').resize((1080,1920),Image.LANCZOS); B='/usr/share/fonts/opentype/inter/Inter-Black.otf'; y=120
-    for t,s,c in(('WHY SMART',128,(255,255,255)),('PEOPLE WATCH',108,(255,255,255)),('STUPID',196,(255,214,30)),('VIDEOS',196,(255,214,30))):
+    for t,s,c in((('KENAPA ORANG',112,(255,255,255)),('PANDAI TENGOK',106,(255,255,255)),('VIDEO',196,(255,214,30)),('BENGONG',182,(255,214,30))) if os.environ.get('LS_BM') else (('WHY SMART',128,(255,255,255)),('PEOPLE WATCH',108,(255,255,255)),('STUPID',196,(255,214,30)),('VIDEOS',196,(255,214,30)))):
         f=ImageFont.truetype(B,s); L=Image.new('L',im.size,0); ImageDraw.Draw(L).text((540,y),t,font=f,fill=255,anchor='ma'); 
         sh=L.filter(ImageFilter.MaxFilter(15)); im.paste((18,6,34),(0,0),sh)
         for dx,k in((-9,(20,215,255)),(9,(255,30,140))): im.paste(k,(0,0),Image.composite(L.transform(L.size,Image.AFFINE,(1,0,-dx,0,1,0)),Image.new('L',im.size,0),sh.transform(L.size,Image.AFFINE,(1,0,0,0,1,0))))
         im.paste(c,(0,0),L); y+=int(s*.98)
-    im.save(H if 0 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../videos/little_stupid_cover.jpg'),quality=93)
+    im.save(H if 0 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../videos/little_stupid'+('_bm' if os.environ.get('LS_BM') else '')+'_cover.jpg'),quality=93)
