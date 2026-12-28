@@ -1,7 +1,7 @@
 # Rahsia Fast Charging: posting kit
 
 Fail:
-- `fast_charging.mp4` (1080x1920, 1:22): Short untuk YouTube Shorts dan TikTok (boleh juga Reels dan Facebook). Muzik asal sahaja.
+- `fast_charging.mp4` (1080x1920, 1:28): Short untuk YouTube Shorts dan TikTok (boleh juga Reels dan Facebook). Muzik asal sahaja.
 - `fast_charging_cover.jpg` (1080x1920): cover untuk kedua-duanya.
 
 **Rupa:** gaya episod Dunning–Kruger. Hos baju teal, pentas, papan hitam dan garis dakwat, dengan telefon, pengecas dan bateri yang ada muka. Elektrik ialah watak kilat kecil yang berlari dari soket ke bateri.
@@ -14,20 +14,20 @@ Fail:
 
 **Tajuk**
 ```
-Kenapa Fast Charging Boleh Cas Telefon Dengan Sangat Pantas? ⚡
+Kenapa Fast Charging Laju Sangat? ⚡
 ```
-Pilihan lain: `5W vs 65W: Apa Bezanya? ⚡` · `Kenapa 80% ke 100% Lambat Sangat? 🔋`
+Pilihan lain: `5W vs 65W: Paip Menitik vs Hos Bomba ⚡` · `Kenapa 80% ke 100% Lambat Sangat? 🔋`
 
 **Penerangan**
 ```
-0% ke 50% dalam 15 minit. Macam mana boleh? ⚡🔋
+Telefon kawan korang cas 15 minit, dah 50%. Korang punya? Baru 6%. 😭⚡
 
-• Watt = Volt × Ampere. Lebih banyak watt, lebih banyak tenaga masuk dalam masa yang sama.
-• Pengecas tukar arus AC dari soket kepada arus DC untuk telefon.
-• Telefon dan pengecas "berbincang" dulu berapa kuasa yang selamat.
-• Bila bateri hampir penuh, pengecasan diperlahankan untuk kawal suhu dan jaga bateri.
+• Watt = Volt × Ampere. Lagi banyak watt, lagi banyak tenaga masuk dalam masa yang sama.
+• Charger tukar arus AC dari soket jadi arus DC yang bateri boleh guna.
+• Telefon dengan charger "bincang" dulu berapa watt yang selamat.
+• Lepas 80%, telefon sengaja perlahankan supaya bateri tak panas dan tahan lama.
 
-Masa mengecas sebenar bergantung pada model telefon, pengecas dan kabel.
+Masa cas sebenar ikut model telefon, charger dan kabel.
 
 Telefon korang berapa watt?
 
@@ -50,7 +50,7 @@ Telefon korang support berapa watt? Komen model + watt ⚡👇
 
 **Kapsyen**
 ```
-Kenapa ada telefon cas laju gila, ada yang lambat? ⚡🔋 Telefon korang berapa watt? Suara: ElevenLabs #sains #teknologi #fastcharging #faktamenarik #fyp
+Lepas 80% terus slow? Jangan marah telefon korang 😭🔋 Telefon korang berapa watt? Suara: ElevenLabs #sains #teknologi #fastcharging #faktamenarik #fyp
 ```
 **Cover:** muat naik `fast_charging_cover.jpg`.
 
