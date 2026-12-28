@@ -1,9 +1,9 @@
 """anime finishing: rain, speed lines, impact frames, glitch, captions, end card, encode.
 python3 post.py still <frame,..> | enc <k> <n> | mux <n> [first last out]"""
-import sys,os,json,importlib.util; H=os.path.dirname(os.path.abspath(__file__)); S='/tmp/claude-0/s/127974121083/scratchpad/'
+import sys,os,json,importlib.util; X='b' if os.environ.get('LS_BM') else ''; H=os.path.dirname(os.path.abspath(__file__)); S='/tmp/claude-0/s/127974121083/scratchpad/'
 _a=sys.argv; sys.argv=['x','none']; _s=importlib.util.spec_from_file_location('opost',H+'/../little_stupid/post.py'); O=importlib.util.module_from_spec(_s); _s.loader.exec_module(O); sys.argv=_a
 import cv2,numpy as np,subprocess; from functools import lru_cache
-J=json.load(open(S+'cstarts.json')); ST,FX=J['st'],J['fx']; F=S+'cf/'; W,HT,FPS,TOTAL,L=O.W,O.HT,O.FPS,O.TOTAL,O.L; assert ST[-1]==TOTAL
+J=json.load(open(S+'cstarts'+X+'.json')); ST,FX=J['st'],J['fx']; F=S+'cf'+X+'/'; W,HT,FPS,TOTAL,L=O.W,O.HT,O.FPS,O.TOTAL,O.L; assert ST[-1]==TOTAL
 O.ST=ST; O.YC={2:1330,3:300,6:1210,9:165,10:1085,11:1640,12:400,13:1330,14:690,15:690,18:1370,21:1560,22:1250,23:1530,24:235,25:1520,26:1090,27:760,31:850}  # caption heights that keep faces and subjects clear
 ss=lambda a,b,x:(lambda u:u*u*(3-2*u))(min(1,max(0,(x-a)/(b-a))))
 # ---- fx ----
@@ -74,9 +74,9 @@ def enc(a,b,o):
 if __name__=='__main__':
     m=sys.argv[1]
     if m=='still':
-        for f in map(int,sys.argv[2].split(',')): cv2.imwrite(S+f'co_{f:05d}.png',finish(f))
+        for f in map(int,sys.argv[2].split(',')): cv2.imwrite(S+f'co{X}_{f:05d}.png',finish(f))
     if m=='enc':  # enc k n [first last]
-        k,n=int(sys.argv[2]),int(sys.argv[3]); A,B=(int(sys.argv[4]),int(sys.argv[5])) if len(sys.argv)>4 else (0,TOTAL); sys.exit(enc(A+(B-A)*k//n,A+(B-A)*(k+1)//n,S+f'cpart{k}.mp4'))
+        k,n=int(sys.argv[2]),int(sys.argv[3]); A,B=(int(sys.argv[4]),int(sys.argv[5])) if len(sys.argv)>4 else (0,TOTAL); sys.exit(enc(A+(B-A)*k//n,A+(B-A)*(k+1)//n,S+f'cpart{X}{k}.mp4'))
     if m=='mux':  # mux n [first last out]
-        n=int(sys.argv[2]); A,B=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>3 else (0,TOTAL); o=sys.argv[5] if len(sys.argv)>5 else os.path.normpath(H+'/../../videos/little_stupid.mp4'); open(S+'cparts.txt','w').write(''.join(f"file 'cpart{k}.mp4'\n" for k in range(n)))
-        subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',S+'cparts.txt','-ss',str(A/FPS),'-i',S+'cmix.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-ar','48000','-t',str((B-A)/FPS),'-movflags','+faststart',o],check=True); print(o,os.path.getsize(o)/1e6)
+        n=int(sys.argv[2]); A,B=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>3 else (0,TOTAL); o=sys.argv[5] if len(sys.argv)>5 else os.path.normpath(H+'/../../videos/little_stupid'+('_bm' if X else '')+'.mp4'); open(S+'cparts.txt','w').write(''.join(f"file 'cpart{X}{k}.mp4'\n" for k in range(n)))
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',S+'cparts.txt','-ss',str(A/FPS),'-i',S+'cmix'+X+'.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-ar','48000','-t',str((B-A)/FPS),'-movflags','+faststart',o],check=True); print(o,os.path.getsize(o)/1e6)

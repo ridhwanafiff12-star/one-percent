@@ -1,6 +1,6 @@
 from kit import *
 import json,lib
-V=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','little_stupid','voice.json'))); L0=[l['t0'] for l in V['lines']]; END=V['duration']
+BM=bool(os.environ.get('LS_BM')); V=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),*(('voice_bm.json',) if BM else ('..','little_stupid','voice.json'))))); L0=[l['t0'] for l in V['lines']]; END=V['duration']
 SH=[]; FXD={}
 def shot(a,**fx):
     def d(f): SH.append((a,f)); FXD[f.__name__]=fx; return f
@@ -68,7 +68,7 @@ def sunrise(w): pass
 @shot(0,rain=.6)
 def s01(D):
     w=Cyber('neon',az=-60,seed=4,moon=6.2,moon_az=1.0,moon_el=9.2); w.street('plain'); w.skyline(r0=210,r1=1000,gap=9,hmin=20,hmax=130,seed=9,sign=.6); n=w.neon('nC',CY,3); k=w.cel('brd',(.05,.045,.13),rim=.4)
-    slab(w,[((160,3,1.0),(0,40,11.5),0),((160,.12,.12),(0,38.45,11.75),1),((160,.08,.06),(0,38.5,13.05),0)]+[((.08,.08,1.1),(x*2.5,38.5,12.5),0) for x in range(-20,21)]+[((.5,.5,12),(x*14,40,5),0) for x in range(-5,6)],[k,n]); w.traffic(12,(70,220),(4,30),120,2); m=Man(w,x=-3.2,y=40,yaw=-90,walk=True,brief=True,z=12,wind=(-1,.1),v=1.25,amt=.8); c=cam(w,((-.4,0,9.4),(-.2,40,16.4),31),((.6,4,9.6),(.4,40,16.0),28),D)
+    slab(w,[((160,3,1.0),(0,40,11.5),0),((160,.12,.12),(0,38.45,11.75),1),((160,.08,.06),(0,38.5,13.05),0)]+[((.08,.08,1.1),(x*2.5,38.5,12.5),0) for x in range(-20,21)]+[((.5,.5,12),(x*14,40,5),0) for x in range(-5,6)],[k,n]); w.traffic(12,(70,220),(4,30),120,2); m=Man(w,x=-3.2,y=40,yaw=-90,walk=True,brief=True,z=12,wind=(-1,.1),v=1.25*min(1,5.75/D),amt=.8); c=cam(w,((-.4,0,9.4),(-.2,40,16.4),31),((.6,4,9.6),(.4,40,16.0),28),D)
     def u(t): m.at(t); w.tick(t); c(t)
     return w,u
 @shot(L0[1]-.1)
@@ -126,7 +126,7 @@ def s08(D):
 @shot(L0[10]-.15,blocks=True)
 def s09(D):
     w=Cyber('violet',az=-150,seed=15,el=36); w.street('grid',line=VI,gap=3); w.skyline(r0=120,r1=900,seed=4,hmin=20,hmax=120); st=w.panel('bl',(.085,.070,.21),1.4); s0=L0[10]-.15; T=[L0[10]+2.35-s0,L0[11]+.62-s0,L0[12]+.55-s0,L0[13]+.55-s0]; H=1.75; B=[]; cs=[CY,MG,YL,RD]
-    for i,n in enumerate(('INFORMATION','EMOTIONS','PROBLEMS','DECISIONS')):
+    for i,n in enumerate(('MAKLUMAT','EMOSI','MASALAH','KEPUTUSAN') if BM else ('INFORMATION','EMOTIONS','PROBLEMS','DECISIONS')):
         r=w.add('r',None); nm=w.neon(f'bt{i}',cs[i],3.0); b=slab(w,[((4.2,2.4,H),(0,0,H/2),0)]+[((4.26,.07,.07),(0,-1.2,z),1) for z in(.03,H-.03)]+[((.07,.07,H),(x,-1.2,H/2),1) for x in(-2.1,2.1)],[st,nm]); b.parent=r; q=text3d(w,n,.60 if i else .54,.05,nm,(0,-1.225,.62)); q.parent=r; B.append(r)
     ps=[dict(lean=0,head=0),*[dict(lean=a,head=-6,legL=(k,8,2*k),legR=(k,8,2*k),footL=0,footR=0) for a,k in((2,10),(4,20),(5,31),(6,42))]]
     for i,p in enumerate(ps): p['armL']=p['armR']=(172-3*i,14,8+6*i) if i else (4,8,12)
@@ -320,7 +320,7 @@ def s29(D):
 @shot(L0[39]-.2)
 def s30(D):
     w=Cyber('neon',az=-150,seed=36,L=520); w.street('grid',line=VI,gap=5); w.skyline(r0=200,r1=900,seed=15,gap=4); st=w.cel('sr',(.10,.080,.22),rim=.2); ed=w.neon('nC',CY,2.0); n=170; rs,rn=.42,.62; W=7.0
-    B=[((W,rn+.02,rs*(1+min(i,5))),(0,20+i*rn,rs*(i+.5)-rs*min(i,5)/2),0) for i in range(n)]+[((W,.05,.05),(0,20+i*rn-rn/2,rs*(i+1)),1) for i in range(n)]; w.add('st',withm(boxes(B),st,ed)); w.box((W*.7,3,60),(0,20+n*rn*.42,rs*n*.42-31),mat=st); w.box((W*.7,3,90),(0,20+n*rn*.8,rs*n*.8-46.5),mat=st); more=text3d(w,'MORE',8,.8,w.neon('nM',MG,3),(0,20+n*rn+4,rs*n+3))
+    B=[((W,rn+.02,rs*(1+min(i,5))),(0,20+i*rn,rs*(i+.5)-rs*min(i,5)/2),0) for i in range(n)]+[((W,.05,.05),(0,20+i*rn-rn/2,rs*(i+1)),1) for i in range(n)]; w.add('st',withm(boxes(B),st,ed)); w.box((W*.7,3,60),(0,20+n*rn*.42,rs*n*.42-31),mat=st); w.box((W*.7,3,90),(0,20+n*rn*.8,rs*n*.8-46.5),mat=st); more=text3d(w,'LAGI' if BM else 'MORE',8,.8,w.neon('nM',MG,3),(0,20+n*rn+4,rs*n+3))
     cl=[]; 
     for i in range(12): a=2*math.pi*i/12; f=lambda p:(24+30*math.sin(p),3,28+34*max(0,math.sin(p+1.2))); cl.append(animemesh(dict(lean=12,head=4,legL=f(a),legR=f(a+math.pi),armL=(-18*math.sin(a),7,16),armR=(18*math.sin(a),7,16)),.017))
     [w.clone(q) for q in cl]; R=np.random.default_rng(4); F=[(w.add('c',cl[0]),R.uniform(-2.7,2.7),R.uniform(0,n-6),R.uniform(0,12)) for _ in range(130)]; c=cam(w,((-6.5,-6,2.0),(-.5,60,29),54),((-3.0,-2,2.6),(-.3,60,33),54),D)

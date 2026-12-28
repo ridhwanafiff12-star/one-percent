@@ -2,7 +2,7 @@
 import numpy as np,json,os,soundfile as sf,subprocess,re
 from scipy.signal import butter,sosfilt,fftconvolve,sosfiltfilt
 from scipy.ndimage import gaussian_filter1d
-S='/tmp/claude-0/s/127974121083/scratchpad/'; H=os.path.dirname(os.path.abspath(__file__)); SR=48000; V=json.load(open(H+'/voice.json')); L=[l['t0'] for l in V['lines']]; D=V['duration']; N=int(D*SR); R=np.random.default_rng(7)
+S='/tmp/claude-0/s/127974121083/scratchpad/'; H=os.path.dirname(os.path.abspath(__file__)); SR=48000; V=json.load(open(os.environ.get('LS_VOICE') or H+'/voice.json')); L=[l['t0'] for l in V['lines']]; D=V['duration']; N=int(D*SR); R=np.random.default_rng(7)
 def word(i,w):
     for x,a,b in V['lines'][i]['words']:
         if re.sub(r'\W','',x).lower()==w: return a

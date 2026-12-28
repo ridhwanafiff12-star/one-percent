@@ -15,6 +15,9 @@ Open this `notes/` folder in Obsidian with **Open folder as vault**. Video files
 - [[Baader–Meinhof Phenomenon]]
 - [[Why Smart People Watch Stupid Videos]]
 
+## Science shorts
+- [[Rahsia Fast Charging]]
+
 ## Working pages
 - [[Posting tracker]]
 - [[Video rules]]

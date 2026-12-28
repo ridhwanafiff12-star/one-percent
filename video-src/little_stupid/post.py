@@ -4,9 +4,11 @@ import cv2,json,os,re,subprocess,sys,numpy as np
 from functools import lru_cache
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 cv2.setNumThreads(1); S='/tmp/claude-0/s/127974121083/scratchpad/'; H=os.path.dirname(os.path.abspath(__file__)); FPS=24; W,HT=1080,1920
-V=json.load(open(H+'/voice.json')); L=V['lines']; TOTAL=int(V['duration']*FPS); ST=json.load(open(S+'starts.json')); F=S+'fr/'
+V=json.load(open(os.environ.get('LS_VOICE') or H+'/voice.json')); L=V['lines']; TOTAL=int(V['duration']*FPS); ST=json.load(open(S+'starts.json')); F=S+'fr/'
 KEY=set('''eight complicated serious important home bed two hours random fall swimming pool congratulations strangest brain interesting not lazy exhausted information emotions problems decisions battery mental fatigue real decision think last another simple predictable cat cucumber evening more every second recovery detachment disconnect exactly universe thirty questionable catch endlessly scrolling same ten minutes three disappear keep watching habit even forgotten productive intelligent successful permission exist achieving human being machine worth day sometimes stupid'''.split())
 SKIP={(7,'interesting'),(24,'evening'),(1,'serious'),(22,'something')}
+if os.environ.get('LS_BM'):
+    KEY=set('''lapan rumit serius penting baring katil dua jatuh kolam renang tahniah pelik otak manusia menariknya malas penat maklumat emosi masalah keputusan bateri mental wujud decision fatigue keletihan beban susah baik fikir terakhir simple dijangka kucing timun best menarik produktif pulih kerja berehat psychological detachment hiburan alam semesta tiga puluh berehat scroll youtube sepuluh hilang bertukar tabiat lupa bijak berjaya izinkan ingat mesin nilai sehari kadangkadang bengong sekejap'''.split()); SKIP={(6,'manusia'),(19,'fikir'),(17,'keputusan'),(23,'fikir'),(20,'keputusan'),(31,'keputusan'),(3,'baring'),(39,'berjaya'),(7,'dua')}
 FB='/usr/share/fonts/opentype/inter/Inter-Black.otf'; FONT=lambda s:ImageFont.truetype(FB,s)
 def chunks():
     out=[]
@@ -47,7 +49,7 @@ def cap(j):
     else: b=min(range(1,len(ws)),key=lambda i:max(wd(ws[:i]),wd(ws[i:]))) if len(ws)>1 else 0; ls=[ws[:b],ws[b:]] if b else [ws]
     m=max(wd(q) for q in ls); size=int(size*min(1,900/m)); i=int(np.searchsorted(ST,(CH[j][0]+.1)*FPS,'right')); return textlayer(ls,size,YC.get(i,1400))  # i = shot number, from 1
 @lru_cache(1)
-def endcard(): return textlayer([[('WHEN DID YOU',0)],[('LAST DO',0)],[('ABSOLUTELY',1)],[('NOTHING?',1)]],104,520,1.08,16)
+def endcard(): return textlayer([[('BILA KALI',0)],[('TERAKHIR',0)],[('KORANG TAK BUAT',1)],[('APA-APA?',1)]],88,520,1.12,16) if os.environ.get('LS_BM') else textlayer([[('WHEN DID YOU',0)],[('LAST DO',0)],[('ABSOLUTELY',1)],[('NOTHING?',1)]],104,520,1.08,16)
 def shotof(f): i=int(np.searchsorted(ST,f,'right'))-1; return ST[i],ST[i+1]
 @lru_cache(6)
 def raw(f): x=cv2.imread(F+f'{f:05d}.png'); assert x is not None,f; return x

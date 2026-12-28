@@ -19,3 +19,6 @@ videos/octopus_3_jantung.mp4
 __pycache__/
 video-src/little_stupid/voice.wav
 videos/little_stupid.mp4
+video-src/fast_charging/voice.wav
+video-src/little_stupid_cyber/voice_bm.wav
+videos/little_stupid_bm.mp4
