@@ -50,11 +50,11 @@ if __name__=='__main__':
         t+=B*4; bar+=1
     for m in(48,60,64,67,72): M.add(pluck(m,2.4,.6),end+.05,.13); M.add(pad(m,2.9),end,.03)
     for q in Q[1:]: E.add(whoosh(),q-.24,.15)
-    a,b=W('15',1),W('50%',1)+.2
-    for k in range(12): E.add(tick(2100 if k%2 else 1700),a+(b-a)*k/12,.10)
+    a,b=W('0',1),W('minit',1)+.2
+    for k in range(16): E.add(tick(2100 if k%2 else 1700),a+(b-a)*k/16,.10)
     E.add(rise(b-a,57,76),a,.045); E.add(beep(83),b,.09); E.add(beep(88,.16),b+.1,.09)
     snore=lambda:noise(.8,'band',[180,700])*np.sin(np.pi*T(.8)/.8)**2*(1+.5*np.sin(2*np.pi*26*T(.8)))
-    E.add(snore(),Q[2]+.7,.11); E.add(pop(64),W('6%',1),.14); E.add(pop(74),Q[3]+.12,.14); E.add(pop(79),Q[3]+.38,.14)
+    E.add(snore(),Q[3]+.6,.11); E.add(pop(64),W('6%',1),.14); E.add(pop(74),Q[1]+.2,.14); E.add(pop(79),Q[1]+.5,.14)
     e=W('soket',2); E.add(zap(.4),e-.03,.16); E.add(buzz(.6),e,.035); E.add(pop(80),e+.05,.16)
     p=W('cucuk',2)+.3; E.add(clunk(),p,.55); E.add(zap(.2),p+.03,.12); E.add(tick(1200),p+.15,.2); E.add(beep(76),p+.32,.10); E.add(beep(83,.15),p+.43,.10)
     def run(a,b,r,g):
@@ -72,7 +72,7 @@ if __name__=='__main__':
         while x<z: E.add(pop([72,76,79,84,81,77][i%6]),x,.045,.55); x+=.13; i+=1
     pops(t0+.2,Q[12]-.1); pops(Q[13],s4-.2); E.add(rise(Q[12]-t0,52,64),t0,.022); E.add(rise(s4-Q[13]-.2,64,78),Q[13],.022); E.add(pop(79),t0+.3,.14); E.add(pop(76),Q[13]+.12,.14); E.add(pop(83),W('tapi',3),.14)
     def drip(): t=T(.14); return np.sin(2*np.pi*np.cumsum(np.geomspace(700,1500,len(t)))/SR)*np.exp(-t*30)*env(len(t),.002,.03)
-    x=np.ceil(Q[12]*.85)/.85
+    x=np.ceil((Q[12]-89/30)*.85)/.85+89/30
     while x<Q[13]: E.add(drip(),x-.02,.22,-.5); x+=1/.85
     h=W('hos',3)-.1; d=Q[13]-h; w=noise(d,'band',[350,5200]); w*=1+.25*filt(R.standard_normal(len(w)),'low',9)*20*.2; E.add(w*env(len(w),.05,.12),h,.075,.35); E.add(thud(),h,.4,.2)
     f=W('bukan',4); run(s4,f,18,.12); E.add(thud(),f,.45); E.add(beep(52,.28),f,.12)

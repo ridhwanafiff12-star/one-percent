@@ -1,7 +1,7 @@
 # Rahsia Fast Charging: posting kit
 
 Fail:
-- `fast_charging.mp4` (1080x1920, 1:28): Short untuk YouTube Shorts dan TikTok (boleh juga Reels dan Facebook). Muzik asal sahaja.
+- `fast_charging.mp4` (1080x1920, 1:31): Short untuk YouTube Shorts dan TikTok (boleh juga Reels dan Facebook). Muzik asal sahaja.
 - `fast_charging_cover.jpg` (1080x1920): cover untuk kedua-duanya.
 
 **Rupa:** gaya episod Dunning–Kruger. Hos baju teal, pentas, papan hitam dan garis dakwat, dengan telefon, pengecas dan bateri yang ada muka. Elektrik ialah watak kilat kecil yang berlari dari soket ke bateri.
@@ -20,7 +20,7 @@ Pilihan lain: `5W vs 65W: Paip Menitik vs Hos Bomba ⚡` · `Kenapa 80% ke 100% 
 
 **Penerangan**
 ```
-Telefon kawan korang cas 15 minit, dah 50%. Korang punya? Baru 6%. 😭⚡
+Pernah tak korang terfikir, kenapa ada telefon boleh cas dari 0 ke 50% dalam 15 minit je? Korang punya baru 6%. 😭⚡
 
 • Watt = Volt × Ampere. Lagi banyak watt, lagi banyak tenaga masuk dalam masa yang sama.
 • Charger tukar arus AC dari soket jadi arus DC yang bateri boleh guna.
