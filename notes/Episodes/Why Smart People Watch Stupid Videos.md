@@ -2,6 +2,8 @@
 
 Series: [[Home|Psychology shorts]]
 
+**Deleted 2026-12-28:** the owner asked to delete both videos (English and BM), their covers and posting kits. Only the script and source code remain.
+
 **Files** (`videos/`): little_stupid.mp4 (1080x1920, 2:40, git-ignored if large), little_stupid_cover.jpg
 **Posting kit:** `videos/little_stupid_youtube.md`
 **Source:** `video-src/little_stupid_cyber/` (final cyberpunk version), `video-src/little_stupid/` (script, voice, and the first desert version)

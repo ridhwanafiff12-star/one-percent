@@ -19,8 +19,6 @@ Tick a box when it's live. Add the date and a link.
 | [[Baader–Meinhof Phenomenon]] | [ ] | [ ] | |
 | [[What If – Hatched From Eggs]] | [ ] | [ ] | |
 | [[What If – The Moon Disappeared]] | [ ] | [ ] | |
-| [[Why Smart People Watch Stupid Videos]] | [ ] | [ ] | |
-| [[Why Smart People Watch Stupid Videos]] (BM) | [ ] | [ ] | |
 | [[Rahsia Fast Charging]] | [ ] | [ ] | |
 
 ## What worked
