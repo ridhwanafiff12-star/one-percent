@@ -1,10 +1,10 @@
 # Siapa Letak Harga Takaful Korang? (Aktuari), versi lukisan tangan: posting kit
 
 Fail:
-- `actuary_takaful_inked.mp4` (1080x1920, 1:45): Short untuk YouTube Shorts dan TikTok (boleh juga Reels dan Facebook). Muzik asal sahaja.
+- `actuary_takaful_inked.mp4` (1080x1920, 60 fps, 1:45): Short untuk YouTube Shorts dan TikTok (boleh juga Reels dan Facebook). Muzik asal sahaja.
 - `actuary_takaful_inked_cover.jpg` (1080x1920): cover untuk kedua-duanya.
 
-**Rupa:** ilustrasi 2D gaya novel grafik: garisan dakwat tebal, warna merah jambu senja dan biru kobalt, latar berlapis yang bergerak (parallax), zoom laju ke muka. Aktuari bertudung kuning dengan kalkulator, watak utama berbaju teal, dan "Risiko" sebagai bayang biru. Semua watak asal.
+**Rupa:** ilustrasi 2D gaya novel grafik: garisan dakwat tebal, warna merah jambu senja dan biru kobalt, watak betul-betul bergerak (kepala, mata, mulut ikut suara, tangan), dan kamera berjalan dari satu tempat ke tempat lain tanpa potongan mengejut. Aktuari bertudung kuning dengan kalkulator, watak utama berbaju teal, dan "Risiko" sebagai bayang biru. Semua watak asal.
 
 **Suara:** Liam (ElevenLabs), Bahasa Melayu.
 
