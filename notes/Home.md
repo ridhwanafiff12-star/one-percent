@@ -18,6 +18,9 @@ Open this `notes/` folder in Obsidian with **Open folder as vault**. Video files
 ## Science shorts
 - [[Rahsia Fast Charging]]
 
+## Money shorts
+- [[Siapa Letak Harga Takaful (Aktuari)]]
+
 ## Working pages
 - [[Posting tracker]]
 - [[Video rules]]
