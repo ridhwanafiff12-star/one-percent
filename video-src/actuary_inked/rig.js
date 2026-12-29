@@ -1,0 +1,48 @@
+// Puppet rig: each drawing is a bendy mesh with bones, sliding face features, moving eyes and soft blinks. Coordinates are pixels of the original drawing.
+import {INK} from './art.js';
+const {sin,cos,exp,min,max,abs,hypot,PI}=Math,K=.75,cl=(x,a=0,b=1)=>min(b,max(a,x)),sm=(a,b,x)=>{const u=cl((x-a)/(b-a));return u*u*(3-2*u)};
+const load=n=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(Error('image '+n));i.src='art/'+n+'.webp'});
+const GW=1080,GH=1920,gc=document.createElement('canvas');gc.width=GW;gc.height=GH;const gl=gc.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:true});
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o},P=gl.createProgram();
+gl.attachShader(P,sh(gl.VERTEX_SHADER,`#version 300 es
+in vec2 p,t;uniform vec4 m;uniform vec2 o;out vec2 v;void main(){vec2 q=vec2(p.x*m.x+p.y*m.z,p.x*m.y+p.y*m.w)+o;gl_Position=vec4(q.x/540.-1.,1.-q.y/960.,0,1);v=t;}`));
+gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec2 v;uniform sampler2D s;uniform vec4 mul,flat_;uniform float cut;out vec4 c;void main(){if(v.y>cut)discard;vec4 k=texture(s,v);k.rgb*=mix(vec3(1),mul.rgb,mul.a);k.rgb=mix(k.rgb,flat_.rgb*k.a,flat_.a);c=k;}`));
+gl.linkProgram(P);gl.useProgram(P);const U=n=>gl.getUniformLocation(P,n),uM=U('m'),uO=U('o'),uMul=U('mul'),uF=U('flat_'),uC=U('cut'),aP=gl.getAttribLocation(P,'p'),aT=gl.getAttribLocation(P,'t');gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+const NX=40,NY=64,idx=[];for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){const i=y*(NX+1)+x;idx.push(i,i+1,i+NX+1,i+1,i+NX+2,i+NX+1)}const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);const vb=gl.createBuffer(),tb=gl.createBuffer(),TX=new Float32Array((NX+1)*(NY+1)*2),PX=new Float32Array(TX.length);for(let y=0,k=0;y<=NY;y++)for(let x=0;x<=NX;x++){TX[k++]=x/NX;TX[k++]=y/NY}gl.bindBuffer(gl.ARRAY_BUFFER,tb);gl.bufferData(gl.ARRAY_BUFFER,TX,gl.STATIC_DRAW);gl.enableVertexAttribArray(aT);gl.vertexAttribPointer(aT,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(aP);
+const tex=(img)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
+// bones: rotate about a pivot with a soft weight. bump: slide or squash a soft oval (face features, mouth, brows)
+const rot=(p,x,y,a,w)=>{if(!w||!a)return;const c=cos(a*w),s=sin(a*w),dx=p[0]-x,dy=p[1]-y;p[0]=x+dx*c-dy*s;p[1]=y+dx*s+dy*c};
+const oval=(p,x,y,rx,ry)=>{const r=hypot((p[0]-x)/rx,(p[1]-y)/ry);return r<1?(1-r*r)**2:0};
+const RIG={
+ explain:{w:1588,h:2407,parts:['body','calc','arm'],skin:'#f98f5c',eyes:[{x:503,y:510,rx:43,ry:39,r:-.1,p:25,lid:.12,gx:.42,gy:-.1},{x:745,y:447,rx:72,ry:43,r:-.28,p:31,lid:.12,gx:.3,gy:-.25}],
+  f(p,q,part,o){const X=p[0],Y=p[1],hw=1-sm(860,1130,Y);if(part=='body'){const f=oval(q,650,480,400,520);q[0]+=f*o.turn*70;q[1]+=f*o.nod*55;const m=oval(p,690,725,190,150);q[1]+=m*(o.mouth)*46*((Y-690)/100);const b=oval(p,700,345,330,110);q[1]-=b*o.brow*26;q[0]+=hw*sm(500,1100,X)*sm(200,500,Y)*o.lag*22}
+   if(part=='arm'){rot(q,150,1950,o.arm,1-sm(1700,2080,Y));rot(q,330,1420,o.wrist,1-sm(1180,1450,Y));rot(q,265,1000,o.finger,1-sm(900,1040,Y))}
+   if(part=='calc'){rot(q,1330,2030,o.calc,1-sm(1880,2010,Y)*.7);q[1]+=o.calcY*60*(1-sm(1850,2000,Y))}
+   if(part=='body'){rot(q,720,1010,o.head,hw);q[1]+=hw*o.headY*40}rot(q,760,2700,o.lean,1);q[1]-=o.breath*14*(1-sm(1100,2300,Y))*(part=='body'?1:1.3)}},
+ stand:{w:1000,h:2405,parts:['body','arm'],skin:'#fa8e60',eyes:[{x:387,y:268,rx:36,ry:23,r:-.05,p:15,lid:.1,gx:.35,gy:-.1},{x:501,y:237,rx:40,ry:25,r:-.22,p:17,lid:.1,gx:.2,gy:-.2}],
+  f(p,q,part,o){const X=p[0],Y=p[1],hw=1-sm(430,590,Y);if(part=='body'){const f=oval(q,450,250,210,270);q[0]+=f*o.turn*36;q[1]+=f*o.nod*28;const b=oval(p,460,185,170,60);q[1]-=b*o.brow*14;const m=oval(p,470,362,90,50);q[1]+=m*o.mouth*16*((Y-355)/30);rot(q,470,520,o.head,hw);q[1]+=hw*o.headY*22;
+   const lw=sm(1230,1500,Y),R=sm(455,525,X+(Y>1500?0:0));rot(q,370,1230,o.legL,lw*(1-R));rot(q,640,1230,o.legR,lw*R)}
+   if(part=='arm'){rot(q,170,1000,o.arm,1-sm(930,1030,Y));rot(q,120,770,o.wrist,1-sm(690,790,Y))}
+   rot(q,480,1250,o.lean,1-sm(1100,1400,Y));q[1]-=o.breath*8*(1-sm(500,1200,Y));q[0]+=o.hip*18*sm(500,1100,Y)*(1-sm(1300,1800,Y))}},
+ shock:{w:1473,h:2417,parts:['s'],skin:'#f98f5c',eyes:[{x:500,y:488,rx:58,ry:64,r:0,p:24,lid:0,gx:.2,gy:.1,o:1},{x:742,y:460,rx:73,ry:68,r:0,p:26,lid:0,gx:-.1,gy:.1,o:1}],
+  f(p,q,part,o){const Y=p[1],hw=1-sm(1050,1500,Y),f=oval(q,650,520,430,620);q[0]+=f*o.turn*60;q[1]+=f*o.nod*50;const m=oval(p,650,760,170,220);q[1]+=m*o.mouth*60*((Y-740)/120);rot(q,700,1350,o.head,hw);q[1]+=hw*o.headY*40;rot(q,720,2700,o.lean,1);q[1]-=o.breath*14*(1-sm(1100,2300,Y))}},
+ hero:{w:925,h:2416,parts:['s'],skin:'#ea9560',eyes:[{x:375,y:284,rx:39,ry:28,r:.03,p:10,lid:0,gx:.35,gy:.2,o:1},{x:510,y:309,rx:36,ry:26,r:.1,p:10,lid:0,gx:-.45,gy:.1,o:1}],
+  f(p,q,part,o){const X=p[0],Y=p[1],hw=1-sm(470,600,Y);const f=oval(q,440,320,190,300);q[0]+=f*o.turn*40;q[1]+=f*o.nod*30;const b=oval(p,440,215,170,60);q[1]-=b*o.brow*20;const m=oval(p,404,458,95,70);q[1]+=m*o.mouth*26*((Y-445)/40);
+   const hr=1-sm(20,190,Y);q[0]+=hr*o.lag*30;for(const[x,s]of[[245,1],[590,-1]])rot(q,x+s*20,310,o.ear*s,(s>0?1-sm(240,290,X):sm(560,610,X))*sm(200,260,Y)*(1-sm(440,480,Y)));
+   rot(q,420,560,o.head,hw);q[1]+=hw*o.headY*26;const hand=sm(560,680,Y)*(1-sm(1000,1230,Y))*sm(180,330,X);q[1]+=hand*o.bill*46;const bl=sm(860,1350,Y)*(1-sm(1490,1560,Y))*sm(395,440,X)*(1-sm(600,650,X));q[0]+=bl*o.lag*46;
+   rot(q,420,1350,o.lean,1-sm(1150,1500,Y));q[1]-=o.breath*10*(1-sm(560,1300,Y));const lw=sm(1330,1600,Y),R=sm(360,430,X);rot(q,250,1330,o.legL,lw*(1-R));rot(q,520,1330,o.legR,lw*R)}}};
+const DEF={turn:0,nod:0,mouth:0,brow:0,lag:0,arm:0,wrist:0,finger:0,calc:0,calcY:0,head:0,headY:0,lean:0,breath:0,hip:0,legL:0,legR:0,bill:0,ear:0,gx:0,gy:0,shut:0};
+const eye=(q,e,o,skin,s)=>{q.save();q.translate(e.x*K,e.y*K);q.rotate(e.r);q.scale(K,K);const lid=cl(max(e.lid,o.shut)),w=5.5;q.beginPath();q.ellipse(0,0,e.rx,e.ry,0,0,7);q.fillStyle='#fffaf0';q.fill();q.save();q.clip();const px=cl(e.gx+o.gx,-1,1)*e.rx*.62,py=cl(e.gy+o.gy,-1,1)*e.ry*.5;q.fillStyle='#14151f';q.beginPath();q.arc(px,py,e.p*(o.pup||1),0,7);q.fill();q.fillStyle='#fffaf0';q.beginPath();q.arc(px+e.p*.36,py-e.p*.4,e.p*.27,0,7);q.fill();
+ const sh=cl(o.shut),ly=-e.ry+1.36*e.ry*lid;if(sh>.05){q.fillStyle=skin;q.fillRect(-e.rx-9,e.ry-.64*e.ry*sh*sh,2*e.rx+18,99)}q.fillStyle=skin;q.beginPath();q.moveTo(-e.rx-9,-e.ry-9);q.lineTo(e.rx+9,-e.ry-9);q.lineTo(e.rx+9,ly-e.ry*.3*(1-lid));q.quadraticCurveTo(0,ly+e.ry*.45*(lid*1.1),-e.rx-9,ly-e.ry*.3*(1-lid));q.fill();q.restore();
+ q.strokeStyle='#14151f';q.lineCap='round';q.lineWidth=e.o?w*.8:w*.5;q.beginPath();q.ellipse(0,0,e.rx,e.ry,0,0,7);q.globalAlpha=e.o?1:.55;q.stroke();q.globalAlpha=1;q.lineWidth=e.o?w:w*1.9;const x=e.rx*Math.sqrt(max(.04,1-(ly/e.ry)**2*.9));q.beginPath();q.moveTo(-x,ly-e.ry*.06);q.quadraticCurveTo(0,ly+(lid<.5?-e.ry*.16:e.ry*.24),x,ly-e.ry*.06);q.stroke();q.restore()};
+export async function rigs(make){const R={};for(const n in RIG){const D=RIG[n];R[n]={...D,n,T:{}};for(const p of D.parts){const im=await load(n+'_'+p);R[n].T[p]={tex:tex(im),im}}const im=R[n].T[D.parts[0]].im;const live=document.createElement('canvas');live.width=im.width;live.height=im.height;const q=live.getContext('2d',{willReadFrequently:true});R[n].live=live;R[n].q=q;R[n].base=im;q.drawImage(im,0,0)}
+ // second face for the hero
+ const h=R.hero,c=document.createElement('canvas');c.width=h.base.width;c.height=h.base.height;const q=c.getContext('2d');q.drawImage(h.base,0,0);q.scale(K,K);make(q);h.alt=c;return R}
+// draw rig r with pose o; M = [scale, screen x of the drawing's centre, screen y of its top, rotation, flip]
+export function draw(r,o,M,opt={}){o={...DEF,...o};if(r.n=='stand')o.arm=max(-.07,o.arm);const T=r.T[r.parts[0]];r.q.clearRect(0,0,r.live.width,r.live.height);r.q.drawImage(r.base,0,0);if(r.alt&&o.happy>.01){r.q.globalAlpha=cl(o.happy);r.q.drawImage(r.alt,0,0);r.q.globalAlpha=1}for(const e of r.eyes)eye(r.q,e,o,r.skin);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,r.live);
+ gl.viewport(0,0,GW,GH);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);const[s,x,y,a,fx]=M,c=cos(a)*s,n=sin(a)*s,f=fx?-1:1,by=y+r.h*s;const m=[c*f,n*f,-n,c],ox=x-(r.w/2)*m[0]-r.h*m[2],oy=by-(r.w/2)*m[1]-r.h*m[3];
+ const parts=(dx,dy,flat,mul)=>{gl.uniform4f(uM,...m);gl.uniform2f(uO,ox+dx,oy+dy);gl.uniform4f(uF,...flat);gl.uniform4f(uMul,...mul);for(const p of r.parts){gl.bindTexture(gl.TEXTURE_2D,r.T[p].tex);const A=r.V[p];gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,A,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,0,0);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0)}};
+ r.V={};for(const p of r.parts){const A=r.V[p]=new Float32Array(PX.length);for(let i=0;i<A.length;i+=2){const P0=[TX[i]*r.w,TX[i+1]*r.h],q=[P0[0],P0[1]];r.f(P0,q,p,o);A[i]=q[0];A[i+1]=q[1]}}
+ gl.uniform1f(uC,opt.cut||2);parts(0,0,opt.flat||[0,0,0,0],opt.mul||[1,1,1,0]);return gc}
+export const canvas=gc;
