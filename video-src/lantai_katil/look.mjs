@@ -1,0 +1,7 @@
+// node look.mjs <out> 0,1,2 ['{"1":[[x,y,z],[x,y,z],fov]}']  style frames
+import {createRequire} from 'module';import http from 'http';import fs from 'fs';import path from 'path';
+const require=createRequire(import.meta.url),{chromium}=require('playwright'),[,,out,ns,cams]=process.argv,here=path.dirname(new URL(import.meta.url).pathname),NM=process.env.FC_NM,C=cams?JSON.parse(cams):{};fs.mkdirSync(out,{recursive:true});
+const T={'.js':'text/javascript','.html':'text/html','.json':'application/json','.woff2':'font/woff2'},srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=u.startsWith('/nm/')?path.join(NM,u.slice(4)):path.join(here,u=='/'?'index.html':u);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);
+const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),pg=await br.newPage({viewport:{width:400,height:400}});pg.on('console',m=>{if(m.type()=='error'||m.type()=='warning')m.text().includes('GL Driver')||console.log(m.text().slice(0,600))});pg.on('pageerror',e=>console.log('PAGEERR',e.message,(e.stack||'').slice(0,300)));
+await pg.goto(`http://127.0.0.1:${srv.address().port}/`);await pg.waitForFunction('window.ready',null,{timeout:40000});
+for(const n of ns.split(','))fs.writeFileSync(`${out}/look${n}.jpg`,Buffer.from((await pg.evaluate(([n,c])=>n==9?face():shot(n,c),[+n,C[n]])).slice(23),'base64'));await br.close();srv.close();process.exit(0);
