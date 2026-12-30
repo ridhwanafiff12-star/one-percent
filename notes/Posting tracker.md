@@ -21,6 +21,7 @@ Tick a box when it's live. Add the date and a link.
 | [[What If – The Moon Disappeared]] | [ ] | [ ] | |
 | [[Rahsia Fast Charging]] | [ ] | [ ] | |
 | [[Siapa Letak Harga Takaful (Aktuari)]] | [ ] | [ ] | |
+| [[Macam Mana QR Simpan Maklumat]] | [ ] | [ ] | |
 
 ## What worked
 - 

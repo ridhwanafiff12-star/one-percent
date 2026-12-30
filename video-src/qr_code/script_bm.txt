@@ -1,0 +1,38 @@
+MACAM MANA QR CODE SIMPAN MAKLUMAT?
+
+[1 HOOK]
+Pernah tak korang terfikir?
+Hari-hari korang scan QR nak bayar. Halakan phone je, terus keluar.
+Padahal yang korang scan tu, kotak hitam putih je.
+Macam mana kotak kecik macam tu boleh simpan maklumat?
+
+[2 KOSONG DAN SATU]
+Okay, rahsia dia, kosong dengan satu.
+Komputer tak baca huruf macam kita. Dia faham dua benda tu je. Orang panggil binary.
+Dalam QR, kotak hitam kira satu. Kotak putih kira kosong.
+Susun lapan kotak, dah boleh jadi satu huruf.
+
+[3 TIGA KOTAK BESAR]
+Tapi macam mana phone tahu mana atas, mana bawah?
+Cuba korang tengok tiga kotak besar kat bucu tu.
+Nama dia Position Detection Pattern.
+Tiga bucu ada, satu bucu takde. Dari situ phone tahu QR tu menghala ke mana.
+Sebab tu korang scan senget ke, terbalik ke, jalan je.
+
+[4 BANYAK MAKLUMAT]
+QR ni boleh simpan macam-macam. Link boleh, teks boleh, nombor pun boleh.
+Lagi banyak maklumat, lagi banyak kotak dia.
+Sebab tu ada QR yang nampak jarang, ada yang rapat gila.
+Yang paling besar, boleh muat sampai tujuh ribu nombor.
+
+[5 QR ROSAK]
+Ni yang paling best. QR koyak sikit pun, masih boleh scan.
+Sebab dari awal lagi, dia dah simpan data spare. Nama dia Error Correction.
+Bahagian yang hilang tu, phone kira balik sendiri.
+Tak percaya? Pause, lepas tu cuba scan yang ni.
+
+[6 PENUTUP]
+Jadi lain kali korang scan QR nak bayar teh ais, ingat.
+Phone korang baru je baca beratus-ratus kosong dengan satu, sekelip mata.
+Benda hebat macam ni, ada depan mata korang hari-hari.
+Last sekali korang scan QR, beli apa?
