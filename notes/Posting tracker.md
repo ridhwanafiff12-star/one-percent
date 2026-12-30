@@ -22,6 +22,7 @@ Tick a box when it's live. Add the date and a link.
 | [[Rahsia Fast Charging]] | [ ] | [ ] | |
 | [[Siapa Letak Harga Takaful (Aktuari)]] | [ ] | [ ] | |
 | [[Macam Mana QR Simpan Maklumat]] | [ ] | [ ] | |
+| [[Lantai vs Katil]] | [ ] | [ ] | |
 
 ## What worked
 - 

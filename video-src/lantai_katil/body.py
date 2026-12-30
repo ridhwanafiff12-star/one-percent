@@ -1,8 +1,11 @@
 """Sleeper lying on the side, sculpted as distance fields -> body.bin + body.json. 1 unit = 10 cm. Head at -x, face to -z, back to +z, mattress rests near y=.95"""
-import json,numpy as np
+import json,sys,numpy as np
 from skimage.measure import marching_cubes
 from scipy.ndimage import gaussian_filter,minimum_filter
-st=.075; lo=np.array([-9.2,-.9,-4.9]); hi=np.array([10.2,5.2,2.3]); ax=[np.arange(a,b,st,dtype=np.float32) for a,b in zip(lo,hi)]; X,Y,Z=np.meshgrid(*ax,indexing='ij'); P=np.stack([X,Y,Z],-1)
+SIT=len(sys.argv)>1 # python3 body.py sit -> sit.bin: same person sitting up, legs out in front (-z), arms as separate parts, stretched overhead
+st=.075; lo=np.array([-9.2,-.9,-4.9]); hi=np.array([10.2,5.2,2.3])
+if SIT: lo=np.array([-10.6,-1.8,-10.2]); hi=np.array([3.0,5.7,2.3])
+ax=[np.arange(a,b,st,dtype=np.float32) for a,b in zip(lo,hi)]; X,Y,Z=np.meshgrid(*ax,indexing='ij'); P=np.stack([X,Y,Z],-1)
 A=lambda *a:np.array(a,np.float32)
 def cone(a,b,ra,rb): a,b=A(*a),A(*b); d=b-a; h=np.clip(((P-a)@d)/(d@d),0,1); return np.linalg.norm(P-a-h[...,None]*d,axis=-1)-(ra+(rb-ra)*h)
 def ell(c,r,rz=0,ry=0):
@@ -35,14 +38,19 @@ uh=hand((-3.95,1.42,-3.12),(-.75,-.12,-.55),(0,1,0)); larm=cone((-4.45,.85,-.3),
 uthigh=cone((.85,2.72,.0),(3.75,2.35,-2.35),.96,.62); ushin=su(.3,cone((3.75,2.35,-2.35),(7.45,1.62,-1.15),.55,.30),ell((5.0,2.1,-1.72),(1.35,.55,.58),rz=-.19)); lthigh=cone((.85,1.08,.0),(4.35,.98,-1.05),.95,.60); lshin=su(.3,cone((4.35,.98,-1.05),(8.25,.98,-.05),.54,.30),ell((5.7,1.0,-.5),(1.35,.55,.58)))
 foot=lambda x,y,z:su(.22,ell((x+.1,y,z+.12),(.38,.32,.40)),cone((x+.18,y,z-.1),(x+.55,y-.02,z-1.15),.30,.24),ell((x+.6,y-.02,z-1.35),(.2,.30,.38)))
 feet=np.minimum(foot(7.55,1.55,-1.05),foot(8.35,1.0,.05))
+if SIT:
+    uthigh=cone((.75,2.70,.0),(.95,2.95,-3.9),.98,.62); lthigh=cone((.75,1.14,.0),(.95,.90,-3.9),.98,.62)
+    up_=lambda y:su(.3,cone((.95,y,-3.9),(1.15,y,-8.2),.55,.30),ell((1.15,y,-5.3),(.56,.55,1.35))); ushin=up_(2.95); lshin=up_(.90)
+    ft=lambda y:su(.22,ell((1.2,y,-8.35),(.40,.32,.38)),cone((1.0,y,-8.45),(-.15,y,-8.95),.30,.22),ell((-.35,y,-9.05),(.38,.30,.2))); feet=np.minimum(ft(2.95),ft(.90))
+    armU=[hand((-3.,2.,-2.),(-1,0,0),(0,0,1))]
 arms=su(.22,uarm,ufore); arms=sm(arms,uh,.16); arml=sm(su(.22,larm,lfore),lh,.16); legs=np.minimum(sm(uthigh,ushin,.25),sm(lthigh,lshin,.25)); legs=sm(legs,feet,.2)
-body=su(.38,torso,neck,arms,arml); body=sm(body,legs,.45); full=sm(body,head,.22)
+body=su(.38,torso,neck) if SIT else su(.38,torso,neck,arms,arml); body=sm(body,legs,.45); full=sm(body,head,.22)
 # ---- clothes ----
 wr=lambda f,a:a*(np.sin(X*f+Y*2.3+1.3*np.sin(Z*2.1+Y))*np.sin(Y*f*.7-Z*2.7+np.sin(X*1.7)))
 slv=lambda a,b,ra,rb,e:np.maximum(cone(a,b,ra,rb),((P-A(*a))@(A(*b)-A(*a)))/np.linalg.norm(A(*b)-A(*a))-e*np.linalg.norm(A(*b)-A(*a)))
 sa=su(.25,uarm-.05,slv((-2.35,2.95,-1.35),(-3.75,1.65,-2.95),.47,.40,.86)); sb=su(.25,larm-.05,slv((-4.75,1.05,-2.5),(-6.4,1.35,-2.75),.45,.38,.80))
-shirt=su(.3,torso,sa,sb)-.09+wr(3.1,.035); shirt=np.maximum(shirt,-(X+5.2+.25*(Z<9)*np.clip(-Z,0,1))); shirt=np.maximum(shirt,X-1.9)
-pants=su(.4,torso,legs)-.17+wr(2.3,.05); pants=np.maximum(pants,-(X-.35-.1*np.sin(Y*2))); pants=np.maximum(pants,np.minimum(X-6.9,9)); pass
+shirt=su(.45,torso,legs)-.16 if SIT else su(.3,torso,sa,sb)-.09+wr(3.1,.035); shirt=np.maximum(shirt,-(X+5.2+.25*(Z<9)*np.clip(-Z,0,1))); shirt=np.maximum(np.maximum(shirt,X-1.05),-(Z+1.45)) if SIT else np.maximum(shirt,X-1.9)
+pants=su(.4,torso,legs)-(.24 if SIT else .17)+wr(2.3,.05); pants=np.maximum(pants,-(X-(.75 if SIT else .35)-.1*np.sin(Y*2))); pants=np.maximum(pants,-(Z+7.6) if SIT else np.minimum(X-6.9,9)); pass
 hair=su(.25,ell((hx-.26,hy,.14),(1.27,.97,1.10)),ell((hx-.75,hy,-.55),(.55,.72,.55)))+.035*np.sin(Y*17+3*np.sin(X*4+Z*3))*np.sin(X*5+Z*9); hair=np.maximum(hair,-(ell((hx+.42,hy,-1.05),(1.12,1.05,.92)))); hair=np.maximum(hair,X-(hx+.62)); hair=np.maximum(hair,-(ell((hx+.2,hy+.95,.12),(.40,.36,.36)))); hair=np.maximum(hair,-(ell((hx+.2,hy-.95,.12),(.40,.36,.36))))
 # ---- bones that are easier to sculpt: skull, pelvis, shoulder blades ----
 skull=su(.2,ell((hx-.2,hy,.05),(1.05,.72,.92)),ell((hx+.4,hy,-.5),(.5,.48,.4)),ell((hx+.86,hy,-.55),(.24,.34,.32)))
@@ -60,6 +68,10 @@ def mesh(d,s=.8):
     if np.sum(T[:,0]*np.cross(T[:,1],T[:,2]))<0: f=f[:,::-1]
     T=v[f]; fn=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]); n=np.zeros_like(v); [np.add.at(n,f[:,k],fn) for k in range(3)]; n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9; return v.astype('<f4'),n.astype('<f4'),f.astype('<u4')
 out=b''; idx={}
+if SIT:
+    P_=(('skin',full,.7),('shirt',shirt,.6),('pants',pants,.7),('hair',hair,.45),('hand',armU[0],.6))
+    for name,d,s in P_: v,n,f=mesh(d,s); idx[name]=dict(o=len(out),nv=len(v),ni=f.size); out+=v.tobytes()+n.tobytes()+f.tobytes(); print(name,len(v))
+    open('sit.bin','wb').write(out); json.dump(dict(parts=idx),open('sit.json','w')); sys.exit()
 for name,d,s in(('skin',full,.7),('shirt',shirt,.6),('pants',pants,.7),('hair',hair,.45),('skull',skull,.6),('pelvis',pel,.6),('scapula',scap,.6)):
     v,n,f=mesh(d,s); idx[name]=dict(o=len(out),nv=len(v),ni=f.size); out+=v.tobytes()+n.tobytes()+f.tobytes(); print(name,len(v),len(f))
 open('body.bin','wb').write(out)
