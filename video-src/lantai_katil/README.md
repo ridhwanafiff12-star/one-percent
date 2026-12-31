@@ -9,7 +9,8 @@ One continuous camera move through a bedroom and a sleeping body (three.js in he
 - Checks: `sheet.sh` (contact sheets), `pathcheck.py` (camera smoothness).
 
 ```
-export FC_NM=<node_modules with three and @fontsource/inter> NODE_PATH=$(npm root -g)
+(cd .. && npm install)                       # once: three.js and fonts
+export NODE_PATH=$(npm root -g)
 node render.mjs still <out> 1.2,30.5        # test pictures
 node render.mjs full <out> <k> <n>          # frames, worker k of n (resumable)
 node render.mjs path <out>                  # camera path for pathcheck.py

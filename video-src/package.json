@@ -1,0 +1,13 @@
+{
+  "name": "one-percent-videos",
+  "private": true,
+  "description": "Libraries for the 3D videos. Run npm install here once.",
+  "dependencies": {
+    "@fontsource/alfa-slab-one": "^6.0.1",
+    "@fontsource/caveat-brush": "^6.0.0",
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/jost": "^6.0.0",
+    "three": "0.188.0"
+  }
+}

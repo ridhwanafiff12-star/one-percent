@@ -1,7 +1,7 @@
 // node render.mjs still <outdir> t1,t2,..   |   node render.mjs full <outdir> <k> <n>  (resumable JPEG frames)
 import {createRequire} from 'module';import http from 'http';import fs from 'fs';import path from 'path';
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
-const [,,mode,out,a,b]=process.argv,here=path.dirname(new URL(import.meta.url).pathname),NM=process.env.FC_NM;fs.mkdirSync(out,{recursive:true});
+const [,,mode,out,a,b]=process.argv,here=path.dirname(new URL(import.meta.url).pathname),NM=process.env.FC_NM||path.join(here,'../node_modules');fs.mkdirSync(out,{recursive:true});
 const T={'.js':'text/javascript','.html':'text/html','.json':'application/json','.woff2':'font/woff2'};
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=u.startsWith('/nm/')?path.join(NM,u.slice(4)):path.join(here,u=='/'?'index.html':u);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);
 const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),pg=await br.newPage({viewport:{width:400,height:400}});

@@ -10,7 +10,8 @@ One continuous camera move through a real QR code made of 3D blocks (three.js in
 - Checks: `sheet.sh` (contact sheets), `pathcheck.py` (camera smoothness), `scancheck.py` (does the damaged code scan from the picture).
 
 ```
-export FC_NM=<node_modules with three and @fontsource/inter> NODE_PATH=$(npm root -g)
+(cd .. && npm install)                       # once: three.js and fonts
+export NODE_PATH=$(npm root -g)
 node render.mjs still <out> 1.2,30.5        # test pictures
 node render.mjs full <out> <k> <n>          # frames, worker k of n (resumable)
 node render.mjs path <out>                  # camera path for pathcheck.py

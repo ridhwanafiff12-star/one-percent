@@ -8,4 +8,4 @@ Actuary Short, inked version (60 fps, characters that really move).
 - `still.sh`, `strip.sh`: contact sheets. `smoothcheck.py`: counts hard cuts and still moments in a finished video.
 
 Shot times in `q.json` are the same as `../actuary/shots.json`, so the sound mix from `../actuary/sound.py` fits unchanged; its whooshes land on the scene changes.
-Render: `FC_NM=<node_modules> node render.mjs full <frames> <k> <n>` (n workers, k = 0..n-1), then encode with ffmpeg at 60 fps.
+Render: run `npm install` once in `video-src/`, then `node render.mjs full <frames> <k> <n>` (n workers, k = 0..n-1), then encode with ffmpeg at 60 fps.
