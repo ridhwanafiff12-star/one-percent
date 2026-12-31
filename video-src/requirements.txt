@@ -1,0 +1,11 @@
+# Python 3.13 packages for the videos: sculpting, sound, voice timing and checks
+numpy==2.5.3
+scipy==1.18.1
+scikit-image==0.26.0
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+soundfile==0.14.0
+fonttools==4.69.1
+segno==1.6.6
+zxing-cpp==3.2.3
+sherpa-onnx==2.0.4
